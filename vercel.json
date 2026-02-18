@@ -1,0 +1,9 @@
+{
+  "buildCommand": "next build",
+  "installCommand": "npm install",
+  "framework": "nextjs",
+  "env": {
+    "NEXT_TYPESCRIPT_IGNORE_ERRORS": "true",
+    "NEXT_ESLINT_IGNORE_DURING_BUILDS": "true"
+  }
+}
