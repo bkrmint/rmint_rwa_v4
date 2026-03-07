@@ -1,0 +1,62 @@
+language: "en-US"
+tone_instructions: "Be concise and actionable. Focus on bugs, security issues, and maintainability. Skip style nits that Biome already catches."
+early_access: true
+enable_free_tier: true
+
+reviews:
+  profile: "assertive"
+  request_changes_workflow: true
+  high_level_summary: true
+  high_level_summary_placeholder: "@coderabbit"
+  auto_title_placeholder: "@coderabbit"
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  sequence_diagrams: true
+  changed_files_summary: true
+  labeling_instructions: []
+  path_filters: []
+  path_instructions:
+    - path: "src/server/**"
+      instructions: |
+        This is the ElysiaJS API layer. Check for:
+        - Missing authPlugin on routes that need protection
+        - Missing TypeBox validation on request bodies
+        - Unhandled errors (should rely on centralized onError)
+        - SQL injection risks (should always use Drizzle query builder)
+        - Wallet addresses not lowercased before DB queries
+    - path: "src/db/**"
+      instructions: |
+        Database schema and queries. Check for:
+        - Missing indexes on frequently queried columns
+        - Missing createdAt/updatedAt timestamps
+        - Raw SQL usage (should use Drizzle query builder)
+    - path: "src/app/**/*.tsx"
+      instructions: |
+        Next.js App Router pages and components. Check for:
+        - Unnecessary "use client" directives
+        - Missing error boundaries
+        - Hardcoded strings that should be environment variables
+        - Proper loading/error states for data fetching
+    - path: "src/lib/**"
+      instructions: |
+        Shared utilities and configuration. Check for:
+        - Secrets or API keys not using environment variables
+        - Missing input validation
+        - Type safety (avoid `any`)
+
+chat:
+  auto_reply: true
+
+knowledge_base:
+  opt_out: false
+  learnings:
+    scope: "auto"
+  issues:
+    scope: "auto"
+  jira:
+    project_keys: []
+  linear:
+    team_keys: []
+  pull_requests:
+    scope: "auto"

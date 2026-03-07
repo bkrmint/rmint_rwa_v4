@@ -1,1 +1,3 @@
-// Fetch Transaction History server action
+export async function fetchTransactionHistory() {
+  return [];
+}

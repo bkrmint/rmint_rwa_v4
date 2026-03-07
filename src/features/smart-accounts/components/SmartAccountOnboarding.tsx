@@ -50,7 +50,7 @@ export default function SmartAccountOnboarding() {
             <ul className="space-y-4">
               <li className="flex items-start gap-2">
                 <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                <span>A secure digital wallet on the Polygon network.</span>
+                <span>A secure digital wallet on the Ethereum network (Sepolia testnet).</span>
               </li>
               <li className="flex items-start gap-2">
                 <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />

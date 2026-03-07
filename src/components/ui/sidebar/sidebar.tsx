@@ -1,49 +1,52 @@
 "use client";
 
-import React, { useState } from "react";
+// Import icons
+import {
+  ArrowLeft,
+  ArrowRightLeft,
+  Banknote,
+  BarChart3,
+  BrainCircuit,
+  Briefcase,
+  ChevronDown,
+  ChevronUp,
+  ClipboardCheck,
+  Coins,
+  CreditCard,
+  DollarSign,
+  FileBarChart,
+  FileCheck,
+  FileText,
+  History,
+  Key,
+  Landmark,
+  Layers,
+  LayoutDashboard,
+  LogOut,
+  PieChart,
+  PlusCircle,
+  Receipt,
+  Search,
+  Settings,
+  // Additional icons for restaurant hub
+  Settings2,
+  Shield,
+  ShieldCheck,
+  Store,
+  Tags,
+  TrendingUp,
+  User,
+  UserCheck,
+  Users,
+  Vault,
+  Wallet,
+} from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SidebarItem } from "./sidebar-item";
 import { SidebarSection } from "./sidebar-section";
-import { ChevronDown, ChevronUp } from "lucide-react";
-import { Button } from "@/components/ui/button";
-
-// Import icons
-import {
-  LayoutDashboard,
-  Store,
-  PlusCircle,
-  Users,
-  FileCheck,
-  FileBarChart,
-  DollarSign,
-  Vault,
-  BarChart3,
-  Shield,
-  Landmark,
-  Layers,
-  Settings,
-  FileText,
-  LogOut,
-  PieChart,
-  Search,
-  Briefcase,
-  ClipboardCheck,
-  History,
-  CreditCard,
-  ArrowRightLeft,
-  Banknote,
-  Coins,
-  User,
-  Key,
-  ArrowLeft,
-  // Additional icons for restaurant hub
-  Settings2,
-  ShieldCheck,
-  Tags,
-  UserCheck,
-  BrainCircuit,
-} from "lucide-react";
 
 type UserRole =
   | "admin"
@@ -67,7 +70,7 @@ type SidebarProps = {
 
 export function Sidebar({
   className,
-  user,
+  user: _user,
   onLogout,
   initialRole = "admin",
   collapsed = false,
@@ -76,19 +79,20 @@ export function Sidebar({
   const router = useRouter();
   const [currentRole, setCurrentRole] = useState<UserRole>(initialRole);
   const [isRoleDropdownOpen, setIsRoleDropdownOpen] = useState(false);
+  const [isNavigating, setIsNavigating] = useState(false);
 
   return (
     <div
       className={cn(
         "flex flex-col h-full bg-sidebar text-sidebar-foreground border-r border-sidebar-border shadow-md",
         collapsed ? "w-16" : "w-64",
-        className
+        className,
       )}
     >
       <div
         className={cn(
           "h-16 flex items-center justify-between border-b border-sidebar-border",
-          collapsed ? "px-2 justify-center" : "px-6"
+          collapsed ? "px-2 justify-center" : "px-6",
         )}
       >
         <div className="relative">
@@ -96,6 +100,7 @@ export function Sidebar({
             <div className="text-xl font-bold tracking-tight">R</div>
           ) : (
             <button
+              type="button"
               onClick={() => setIsRoleDropdownOpen(!isRoleDropdownOpen)}
               className="flex items-center gap-2 text-xl font-bold tracking-tight"
             >
@@ -114,11 +119,12 @@ export function Sidebar({
                 GOD MODE
               </div>
               <button
+                type="button"
                 className={cn(
                   "w-full text-left px-4 py-2 text-sm",
                   currentRole === "admin"
                     ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                    : "hover:bg-sidebar-accent/10"
+                    : "hover:bg-sidebar-accent/10",
                 )}
                 onClick={() => {
                   setCurrentRole("admin");
@@ -128,11 +134,12 @@ export function Sidebar({
                 Admin
               </button>
               <button
+                type="button"
                 className={cn(
                   "w-full text-left px-4 py-2 text-sm",
                   currentRole === "investor"
                     ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                    : "hover:bg-sidebar-accent/10"
+                    : "hover:bg-sidebar-accent/10",
                 )}
                 onClick={() => {
                   setCurrentRole("investor");
@@ -142,11 +149,12 @@ export function Sidebar({
                 Investor
               </button>
               <button
+                type="button"
                 className={cn(
                   "w-full text-left px-4 py-2 text-sm",
                   currentRole === "chef"
                     ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                    : "hover:bg-sidebar-accent/10"
+                    : "hover:bg-sidebar-accent/10",
                 )}
                 onClick={() => {
                   setCurrentRole("chef");
@@ -156,11 +164,12 @@ export function Sidebar({
                 Chef
               </button>
               <button
+                type="button"
                 className={cn(
                   "w-full text-left px-4 py-2 text-sm",
                   currentRole === "restaurant"
                     ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                    : "hover:bg-sidebar-accent/10"
+                    : "hover:bg-sidebar-accent/10",
                 )}
                 onClick={() => {
                   setCurrentRole("restaurant");
@@ -170,11 +179,12 @@ export function Sidebar({
                 Restaurant
               </button>
               <button
+                type="button"
                 className={cn(
                   "w-full text-left px-4 py-2 text-sm",
                   currentRole === "compliance"
                     ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                    : "hover:bg-sidebar-accent/10"
+                    : "hover:bg-sidebar-accent/10",
                 )}
                 onClick={() => {
                   setCurrentRole("compliance");
@@ -184,11 +194,12 @@ export function Sidebar({
                 Compliance
               </button>
               <button
+                type="button"
                 className={cn(
                   "w-full text-left px-4 py-2 text-sm",
                   currentRole === "legal"
                     ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                    : "hover:bg-sidebar-accent/10"
+                    : "hover:bg-sidebar-accent/10",
                 )}
                 onClick={() => {
                   setCurrentRole("legal");
@@ -198,11 +209,12 @@ export function Sidebar({
                 Legal
               </button>
               <button
+                type="button"
                 className={cn(
                   "w-full text-left px-4 py-2 text-sm",
                   currentRole === "auditor"
                     ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                    : "hover:bg-sidebar-accent/10"
+                    : "hover:bg-sidebar-accent/10",
                 )}
                 onClick={() => {
                   setCurrentRole("auditor");
@@ -212,11 +224,12 @@ export function Sidebar({
                 Auditor
               </button>
               <button
+                type="button"
                 className={cn(
                   "w-full text-left px-4 py-2 text-sm",
                   currentRole === "ai"
                     ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                    : "hover:bg-sidebar-accent/10"
+                    : "hover:bg-sidebar-accent/10",
                 )}
                 onClick={() => {
                   setCurrentRole("ai");
@@ -248,7 +261,8 @@ export function Sidebar({
                   isActive={
                     pathname === "/admin/restaurants/portfolio" ||
                     (pathname.startsWith("/admin/restaurants/") &&
-                      !pathname.startsWith("/admin/restaurants/onboard"))
+                      !pathname.startsWith("/admin/restaurants/onboard") &&
+                      !pathname.startsWith("/admin/restaurants/benchmarks"))
                   }
                   title="Restaurant Portfolio"
                 />
@@ -257,6 +271,24 @@ export function Sidebar({
                   icon={<PlusCircle className="h-5 w-5" />}
                   isActive={pathname.startsWith("/admin/restaurants/onboard")}
                   title="Onboard New Restaurant"
+                />
+                <SidebarItem
+                  href="/admin/restaurants/benchmarks"
+                  icon={<TrendingUp className="h-5 w-5" />}
+                  isActive={pathname === "/admin/restaurants/benchmarks"}
+                  title="Benchmarks"
+                />
+                <SidebarItem
+                  href="/admin/distribution-queue"
+                  icon={<Wallet className="h-5 w-5" />}
+                  isActive={pathname === "/admin/distribution-queue"}
+                  title="Distribution Queue"
+                />
+                <SidebarItem
+                  href="/admin/rmint-revenue"
+                  icon={<Receipt className="h-5 w-5" />}
+                  isActive={pathname === "/admin/rmint-revenue"}
+                  title="RMINT Revenue"
                 />
               </SidebarSection>
 
@@ -493,10 +525,9 @@ export function Sidebar({
               {/* Restaurant Context Selector */}
               <div className="mb-4 p-3 bg-sidebar-accent/10 rounded-md">
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">
-                    Current Restaurant:
-                  </span>
+                  <span className="text-sm font-medium">Current Restaurant:</span>
                   <button
+                    type="button"
                     className="text-xs text-sidebar-primary hover:text-sidebar-primary/80 font-medium"
                     onClick={() => console.log("Switch restaurant")}
                   >
@@ -666,10 +697,9 @@ export function Sidebar({
               {/* Restaurant Context - Only shown when a restaurant is selected */}
               <div className="mb-4 mt-2 p-3 bg-sidebar-accent/10 rounded-md">
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">
-                    Selected Restaurant:
-                  </span>
+                  <span className="text-sm font-medium">Selected Restaurant:</span>
                   <button
+                    type="button"
                     className="text-xs text-sidebar-primary hover:text-sidebar-primary/80 font-medium"
                     onClick={() => console.log("Change restaurant")}
                   >
@@ -749,10 +779,9 @@ export function Sidebar({
               {/* Restaurant Context Selector at the top */}
               <div className="mb-4 p-3 bg-sidebar-accent/10 rounded-md">
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">
-                    Current Restaurant:
-                  </span>
+                  <span className="text-sm font-medium">Current Restaurant:</span>
                   <button
+                    type="button"
                     className="text-xs text-sidebar-primary hover:text-sidebar-primary/80 font-medium"
                     onClick={() => console.log("Switch restaurant")}
                   >
@@ -767,8 +796,7 @@ export function Sidebar({
                   href="/admin/restaurants/123/overview"
                   icon={<LayoutDashboard className="h-5 w-5" />}
                   isActive={
-                    pathname?.includes("/admin/restaurants/") &&
-                    pathname?.includes("/overview")
+                    pathname?.includes("/admin/restaurants/") && pathname?.includes("/overview")
                   }
                   title="Lifecycle Overview"
                 />
@@ -797,8 +825,7 @@ export function Sidebar({
                   href="/admin/restaurants/123/token-sales"
                   icon={<Tags className="h-5 w-5" />}
                   isActive={
-                    pathname?.includes("/admin/restaurants/") &&
-                    pathname?.includes("/token-sales")
+                    pathname?.includes("/admin/restaurants/") && pathname?.includes("/token-sales")
                   }
                   title="Token Sales"
                 />
@@ -806,8 +833,7 @@ export function Sidebar({
                   href="/admin/restaurants/123/chef-vesting"
                   icon={<UserCheck className="h-5 w-5" />}
                   isActive={
-                    pathname?.includes("/admin/restaurants/") &&
-                    pathname?.includes("/chef-vesting")
+                    pathname?.includes("/admin/restaurants/") && pathname?.includes("/chef-vesting")
                   }
                   title="Chef Vesting"
                 />
@@ -815,8 +841,7 @@ export function Sidebar({
                   href="/admin/restaurants/123/payouts"
                   icon={<Banknote className="h-5 w-5" />}
                   isActive={
-                    pathname?.includes("/admin/restaurants/") &&
-                    pathname?.includes("/payouts")
+                    pathname?.includes("/admin/restaurants/") && pathname?.includes("/payouts")
                   }
                   title="Payouts & Financials"
                 />
@@ -836,10 +861,44 @@ export function Sidebar({
                   href="/admin/restaurants/123/analytics"
                   icon={<BarChart3 className="h-5 w-5" />}
                   isActive={
-                    pathname?.includes("/admin/restaurants/") &&
-                    pathname?.includes("/analytics")
+                    pathname?.includes("/admin/restaurants/") && pathname?.includes("/analytics")
                   }
                   title="Analytics & Reports"
+                />
+              </SidebarSection>
+
+              <SidebarSection title="FINANCIALS">
+                <SidebarItem
+                  href="/admin/restaurants/123/financials"
+                  icon={<FileBarChart className="h-5 w-5" />}
+                  isActive={
+                    pathname?.includes("/admin/restaurants/") && pathname?.includes("/financials")
+                  }
+                  title="Financial Overview"
+                />
+                <SidebarItem
+                  href="/admin/restaurants/123/sales"
+                  icon={<DollarSign className="h-5 w-5" />}
+                  isActive={
+                    pathname?.includes("/admin/restaurants/") && pathname?.includes("/sales")
+                  }
+                  title="Sales Log"
+                />
+                <SidebarItem
+                  href="/admin/restaurants/123/expenses"
+                  icon={<Receipt className="h-5 w-5" />}
+                  isActive={
+                    pathname?.includes("/admin/restaurants/") && pathname?.includes("/expenses")
+                  }
+                  title="Expenses"
+                />
+                <SidebarItem
+                  href="/admin/restaurants/123/investors"
+                  icon={<Users className="h-5 w-5" />}
+                  isActive={
+                    pathname?.includes("/admin/restaurants/") && pathname?.includes("/investors")
+                  }
+                  title="Investors"
                 />
               </SidebarSection>
 
@@ -848,8 +907,7 @@ export function Sidebar({
                   href="/admin/restaurants/123/compliance"
                   icon={<Shield className="h-5 w-5" />}
                   isActive={
-                    pathname?.includes("/admin/restaurants/") &&
-                    pathname?.includes("/compliance")
+                    pathname?.includes("/admin/restaurants/") && pathname?.includes("/compliance")
                   }
                   title="Compliance (Local)"
                 />
@@ -1067,24 +1125,22 @@ export function Sidebar({
         </nav>
       </div>
 
-      <div
-        className={cn(
-          "border-t border-sidebar-border",
-          collapsed ? "p-2" : "p-4"
-        )}
-      >
-        <Button 
+      <div className={cn("border-t border-sidebar-border", collapsed ? "p-2" : "p-4")}>
+        <Button
           onClick={() => {
-            if (currentRole === "admin") {
-              router.push('/auth/admin/logout');
-            } else if (onLogout) {
+            if (isNavigating) return;
+            setIsNavigating(true);
+            if (onLogout) {
               onLogout();
+            } else {
+              router.push("/auth/logout");
             }
           }}
+          disabled={isNavigating}
           variant="ghost"
           className={cn(
             "w-full border border-sidebar-border hover:bg-sidebar-accent/10 hover:text-sidebar-foreground",
-            collapsed ? "px-2" : "px-4"
+            collapsed ? "px-2" : "px-4",
           )}
         >
           <LogOut className={cn("h-5 w-5", !collapsed && "mr-2")} />

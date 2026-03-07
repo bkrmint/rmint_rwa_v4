@@ -1,1 +1,1 @@
-// Transaction History types
+export type TransactionType = "deposit" | "withdrawal" | "transfer";

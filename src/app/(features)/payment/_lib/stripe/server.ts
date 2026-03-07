@@ -1,1 +1,1 @@
-// Stripe server-side library functions
+export const stripeServerConfig = {};

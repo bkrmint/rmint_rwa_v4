@@ -3,17 +3,17 @@
 // Skip static generation for this page
 export const dynamic = "force-dynamic";
 
-import React from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { CheckCircle, ExternalLink } from 'lucide-react';
+import { CheckCircle, ExternalLink, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 
 export default function TokenizationSuccessPage() {
-  // Mock data for deployed tokenization
   const mockDeployedData = {
     restaurantName: 'La Pizzeria Divina',
     restaurantId: 'REST-33131-05',
+    location: 'New York, NY',
     deploymentDate: new Date().toLocaleDateString(),
     deploymentTime: new Date().toLocaleTimeString(),
     tokenAddress: '0x1234567890abcdef1234567890abcdef12345678',
@@ -21,6 +21,36 @@ export default function TokenizationSuccessPage() {
     initialSaleId: 'SALE-33131-05-01',
     deploymentTxHash: '0x8976543210fedcba8976543210fedcba89765432',
   };
+
+  const [financeProvisioned, setFinanceProvisioned] = useState(false);
+  const [financeRestaurantId, setFinanceRestaurantId] = useState<string | null>(null);
+  const [provisionError, setProvisionError] = useState<string | null>(null);
+  const provisioned = useRef(false);
+
+  useEffect(() => {
+    if (provisioned.current) return;
+    provisioned.current = true;
+
+    fetch('/api/restaurants', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: mockDeployedData.restaurantName,
+        location: mockDeployedData.location,
+        onChainAddress: mockDeployedData.tokenAddress,
+      }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.restaurant?.id) {
+          setFinanceRestaurantId(data.restaurant.id);
+          setFinanceProvisioned(true);
+        } else {
+          setProvisionError('Finance provisioning returned an unexpected response.');
+        }
+      })
+      .catch(() => setProvisionError('Finance module provisioning failed. You can provision it manually from the restaurant hub.'));
+  }, []);
 
   return (
     <div className="container mx-auto py-6 max-w-5xl">
@@ -37,6 +67,38 @@ export default function TokenizationSuccessPage() {
           The restaurant has been successfully tokenized and is ready for operation.
         </p>
       </div>
+
+      {/* Finance provisioning status */}
+      <Card className="mb-6 border-purple-200 bg-purple-50">
+        <CardContent className="pt-4 pb-4">
+          <div className="flex items-center gap-3">
+            {financeProvisioned ? (
+              <CheckCircle className="h-5 w-5 text-purple-600 shrink-0" />
+            ) : provisionError ? (
+              <span className="text-yellow-500 text-lg shrink-0">⚠</span>
+            ) : (
+              <Loader2 className="h-5 w-5 text-purple-400 animate-spin shrink-0" />
+            )}
+            <div>
+              <p className="text-sm font-medium text-purple-900">
+                {financeProvisioned
+                  ? 'Finance module provisioned'
+                  : provisionError
+                  ? 'Finance module provisioning skipped'
+                  : 'Provisioning finance module…'}
+              </p>
+              {financeProvisioned && (
+                <p className="text-xs text-purple-600 mt-0.5">
+                  Chart of accounts, budget lines, and ledger ready.
+                </p>
+              )}
+              {provisionError && (
+                <p className="text-xs text-yellow-700 mt-0.5">{provisionError}</p>
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       <Card className="mb-8 border-green-200 bg-green-50">
         <CardContent className="pt-6">
@@ -147,17 +209,14 @@ export default function TokenizationSuccessPage() {
         </Card>
 
         <div className="flex justify-between border-t pt-6">
-          <Button 
-            variant="outline" 
-            asChild
-          >
+          <Button variant="outline" asChild>
             <Link href="/admin/restaurants">
               View All Restaurants
             </Link>
           </Button>
           
           <Button asChild>
-            <Link href={`/admin/restaurants/${mockDeployedData.restaurantId}`}>
+            <Link href={financeRestaurantId ? `/admin/restaurants/${financeRestaurantId}/financials` : `/admin/restaurants/${mockDeployedData.restaurantId}`}>
               Go to Restaurant Hub
             </Link>
           </Button>

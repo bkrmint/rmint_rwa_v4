@@ -1,0 +1,18 @@
+{
+  "name": "rmint-e2e-tests",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:security": "playwright test --project=security",
+    "test:webapp": "playwright test --project=webapp",
+    "test:blockchain": "playwright test --project=blockchain",
+    "test:journeys": "playwright test --project=journeys",
+    "test:headed": "playwright test --headed",
+    "test:report": "playwright show-report",
+    "test:journeys:list": "playwright test --project=journeys --list",
+    "test:journeys:report": "playwright test --project=journeys --reporter=html"
+  },
+  "devDependencies": {
+    "@playwright/test": "latest"
+  }
+}

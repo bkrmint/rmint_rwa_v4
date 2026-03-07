@@ -1,10 +1,7 @@
-import KYCForm from '@/features/kyc-management/components/KycForm';
+"use client";
 
-export default function KYCPage() {
-  return (
-    <div className="container py-6">
-      <h1 className="text-2xl font-bold mb-6">KYC Verification</h1>
-      <KYCForm />
-    </div>
-  );
+import InvestorKycForm from "@/features/kyc-management/components/InvestorKycForm";
+
+export default function InvestorKYCPage() {
+  return <InvestorKycForm />;
 }

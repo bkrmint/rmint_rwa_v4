@@ -2,7 +2,8 @@
 
 import { Copy, ExternalLink, Upload } from "lucide-react"
 import Link from "next/link"
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import { type Address, formatUnits } from "viem"
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,11 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useRMOTToken, type TokenInfo } from "@/hooks/useRMOTToken";
 
-/**
- * RMOTContract component displays a comprehensive overview of a restaurant's RMOT contract
- * including token details, lifecycle actions, and transaction history.
- */
 interface RMOTContractProps {
   restaurantName: string
   contractAddress: string
@@ -28,21 +26,38 @@ interface RoleItem {
   address: string;
 }
 
+const BASESCAN_URL = 'https://sepolia.basescan.org';
+
 const RMOTContract = ({
   restaurantName,
   contractAddress,
-  network = "Polygon"
+  network = "Base Sepolia"
 }: RMOTContractProps) => {
-  const [activeTab, setActiveTab] = useState("access-control") // Default active tab
-  // Mock data - would come from API in real implementation
+  const [activeTab, setActiveTab] = useState("access-control")
+  const [tokenInfo, setTokenInfo] = useState<TokenInfo | null>(null);
+  const { getTokenInfo, loading: tokenLoading } = useRMOTToken(
+    contractAddress as Address | undefined
+  );
+
+  useEffect(() => {
+    if (contractAddress && contractAddress !== "0x0000000000000000000000000000000000000000") {
+      getTokenInfo().then(setTokenInfo);
+    }
+  }, [contractAddress, getTokenInfo]);
+
   const tokenData = {
-    name: "Rmint Ownership - Sunset Grill",
-    symbol: "Rmot-Sng",
-    restaurantId: "10210-03-SGI-LC",
-    tokenSupply: "1,000,000 Rmot-Sng",
-    currentSupply: "0 / 1,000,000 Rmot-Sng",
-    lockEndDate: "2024-12-31",
-    treasuryAddress: "0xTreasurySafe...",
+    name: tokenInfo?.name ?? restaurantName,
+    symbol: tokenInfo?.symbol ?? "RMOT",
+    restaurantId: "—",
+    tokenSupply: tokenInfo
+      ? `${Number(formatUnits(tokenInfo.totalSupply, 18)).toLocaleString()} ${tokenInfo.symbol}`
+      : "—",
+    currentSupply: tokenInfo
+      ? `${Number(formatUnits(tokenInfo.totalSupply, 18)).toLocaleString()} ${tokenInfo.symbol}`
+      : "—",
+    lockEndDate: "—",
+    treasuryAddress: tokenInfo?.spvEntity ?? "—",
+    isTransferable: tokenInfo ? !tokenInfo.paused : false,
   }
   
   const breakEvenData = {
@@ -134,7 +149,7 @@ const RMOTContract = ({
                   className="h-8 px-2 border-border"
                   asChild
                 >
-                  <Link href={`https://polygonscan.com/address/${contractAddress}`} target="_blank" rel="noopener noreferrer">
+                  <Link href={`${BASESCAN_URL}/address/${contractAddress}`} target="_blank" rel="noopener noreferrer">
                     <span className="text-xs mr-1">Network: {network}</span>
                     <ExternalLink className="h-3.5 w-3.5" />
                   </Link>

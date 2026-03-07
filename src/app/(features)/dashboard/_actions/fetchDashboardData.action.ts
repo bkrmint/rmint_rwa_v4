@@ -1,1 +1,3 @@
-// Fetch Dashboard Data server action
+export async function fetchDashboardData() {
+  return {};
+}

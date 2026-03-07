@@ -2,69 +2,116 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Building2, ShieldCheck, Info, ArrowLeft } from 'lucide-react';
+import { Building2, ShieldCheck, Info, ArrowLeft, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { loadStripe } from '@stripe/stripe-js';
+import { useAuth } from '@/hooks/useAuth';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+
+const stripePromise = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+  ? loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY)
+  : null;
 
 export default function StripeForm() {
   const router = useRouter();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isVerificationPending, setIsVerificationPending] = useState(false);
-  const [formData, setFormData] = useState({
-    accountHolderName: '',
-    routingNumber: '',
-    accountNumber: '',
-    bankName: '',
-    phoneNumber: '',
-    email: '',
-    authorize: false
-  });
+  const { authFetch } = useAuth();
+  const [isConnecting, setIsConnecting] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
-
-  const handleCheckboxChange = (checked: boolean) => {
-    setFormData(prev => ({
-      ...prev,
-      authorize: checked
-    }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!formData.authorize) {
-      toast.error('You must authorize verification to continue');
+  const handleConnectBank = async () => {
+    if (!stripePromise) {
+      toast.error('Stripe is not configured. Please contact support.');
       return;
     }
 
-    setIsSubmitting(true);
-
+    setIsConnecting(true);
     try {
-      // This would be a real API call to Stripe in production
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      // Show pending verification state
-      setIsVerificationPending(true);
-      
-      // In a real implementation, you might handle the Stripe response here
-      toast.success('Bank account information submitted for verification');
-    } catch (error) {
-      toast.error('Error submitting bank details');
-      console.error(error);
+      const setupRes = await authFetch('/api/bank-accounts/setup-intent', {
+        method: 'POST',
+      });
+
+      if (!setupRes.ok) {
+        const err = await setupRes.json();
+        throw new Error(err.error || 'Failed to create setup intent');
+      }
+
+      const { clientSecret } = await setupRes.json();
+      const stripe = await stripePromise;
+
+      if (!stripe) {
+        throw new Error('Failed to load Stripe');
+      }
+
+      const { setupIntent, error: collectError } = await stripe.collectBankAccountForSetup({
+        clientSecret,
+        params: {
+          payment_method_type: 'us_bank_account',
+          payment_method_data: {
+            billing_details: {
+              name: '',
+            },
+          },
+        },
+        expand: ['payment_method'],
+      });
+
+      if (collectError) {
+        throw new Error(collectError.message || 'Failed to connect bank account');
+      }
+
+      if (!setupIntent || setupIntent.status === 'requires_payment_method') {
+        toast.info('Bank connection cancelled. You can try again when ready.');
+        return;
+      }
+
+      if (setupIntent.status === 'requires_confirmation') {
+        const { setupIntent: confirmedIntent, error: confirmError } =
+          await stripe.confirmUsBankAccountSetup(clientSecret);
+
+        if (confirmError) {
+          throw new Error(confirmError.message || 'Failed to confirm bank account');
+        }
+
+        if (!confirmedIntent) {
+          throw new Error('Failed to confirm bank account setup');
+        }
+      }
+
+      const pm = setupIntent.payment_method;
+      const bankAccount = typeof pm === 'object' && pm !== null
+        ? (pm as { us_bank_account?: { bank_name?: string; last4?: string } }).us_bank_account
+        : null;
+
+      const bankName = bankAccount?.bank_name || 'Unknown Bank';
+      const lastFour = bankAccount?.last4 || '0000';
+      const paymentMethodId = typeof pm === 'string' ? pm : pm?.id || '';
+
+      const addRes = await authFetch('/api/bank-accounts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bankName,
+          lastFour,
+          stripePaymentMethodId: paymentMethodId,
+          stripeSetupIntentId: setupIntent.id,
+        }),
+      });
+
+      if (!addRes.ok) {
+        const err = await addRes.json();
+        throw new Error(err.error || 'Failed to save bank account');
+      }
+
+      toast.success('Bank account linked successfully!');
+      setIsSuccess(true);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'Failed to connect bank account';
+      toast.error(message);
     } finally {
-      setIsSubmitting(false);
+      setIsConnecting(false);
     }
   };
 
@@ -72,34 +119,27 @@ export default function StripeForm() {
     router.back();
   };
 
-  if (isVerificationPending) {
+  if (isSuccess) {
     return (
       <div className="w-full max-w-2xl mx-auto py-8">
         <Card className="shadow-sm border-border">
           <CardHeader className="text-center pb-3">
-            <CardTitle className="text-2xl font-bold">Awaiting bank verification...</CardTitle>
+            <CardTitle className="text-2xl font-bold">Bank Account Linked</CardTitle>
           </CardHeader>
           <CardContent className="text-center space-y-6">
-            <div className="mx-auto w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center">
-              <ShieldCheck className="h-8 w-8 text-muted-foreground" />
+            <div className="mx-auto w-16 h-16 rounded-full bg-green-500/10 flex items-center justify-center">
+              <ShieldCheck className="h-8 w-8 text-green-500" />
             </div>
-            
-            <p className="text-lg font-medium">Please check your email for next steps</p>
-            
+
+            <p className="text-lg font-medium">Your bank account has been connected</p>
+
             <div className="space-y-4 text-sm text-muted-foreground">
-              <p>Stripe will notify you when your account is ready for investment transfers.</p>
-              <p>This typically takes 1-2 business days but may require micro-deposit verification.</p>
+              <p>Your bank account is now linked and ready for ACH transfers.</p>
+              <p>Verification may take 1-2 business days. You will be notified when it is fully verified.</p>
             </div>
-            
-            <Alert variant="default" className="bg-muted/50 border-border text-sm text-muted-foreground">
-              <Info className="h-5 w-5" />
-              <AlertDescription>
-                You'll be notified when your account is ready for investment transfers.
-              </AlertDescription>
-            </Alert>
-            
-            <Button 
-              variant="secondary" 
+
+            <Button
+              variant="secondary"
               className="w-full mt-6"
               onClick={handleNavigateBack}
             >
@@ -113,15 +153,15 @@ export default function StripeForm() {
 
   return (
     <div className="w-full max-w-2xl mx-auto py-8">
-      <Button 
-        variant="ghost" 
+      <Button
+        variant="ghost"
         className="mb-6 pl-0 flex items-center gap-2 text-muted-foreground hover:text-foreground"
         onClick={handleNavigateBack}
       >
         <ArrowLeft className="h-4 w-4" />
         Back to Bank Transfers
       </Button>
-      
+
       <Card className="shadow-sm border-border">
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2 mb-2">
@@ -131,124 +171,44 @@ export default function StripeForm() {
             <CardTitle className="text-lg">Link Bank Account</CardTitle>
           </div>
           <p className="text-sm text-muted-foreground">
-            Connect your bank account for ACH transfers and fiat on-ramp.
+            Securely connect your bank account through Stripe Financial Connections for ACH transfers and fiat on-ramp.
           </p>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-4">
-              <div className="grid w-full items-center gap-2">
-                <Label htmlFor="accountHolderName">Account Holder Name</Label>
-                <Input 
-                  id="accountHolderName" 
-                  name="accountHolderName"
-                  placeholder="Full legal name on account" 
-                  value={formData.accountHolderName}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-              
-              <div className="grid grid-cols-2 gap-4">
-                <div className="grid w-full items-center gap-2">
-                  <Label htmlFor="routingNumber">Routing Number</Label>
-                  <Input 
-                    id="routingNumber" 
-                    name="routingNumber"
-                    placeholder="e.g. 123456789" 
-                    value={formData.routingNumber}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-                
-                <div className="grid w-full items-center gap-2">
-                  <Label htmlFor="accountNumber">Account Number</Label>
-                  <Input 
-                    id="accountNumber" 
-                    name="accountNumber"
-                    placeholder="Bank Account Number" 
-                    value={formData.accountNumber}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-              </div>
-              
-              <div className="grid w-full items-center gap-2">
-                <Label htmlFor="bankName">Bank Name</Label>
-                <Input 
-                  id="bankName" 
-                  name="bankName"
-                  placeholder="e.g. Chase, Wells Fargo" 
-                  value={formData.bankName}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-              
-              <div className="grid grid-cols-2 gap-4">
-                <div className="grid w-full items-center gap-2">
-                  <Label htmlFor="phoneNumber">Phone Number</Label>
-                  <Input 
-                    id="phoneNumber" 
-                    name="phoneNumber"
-                    placeholder="e.g. (555) 123-4567" 
-                    value={formData.phoneNumber}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-                
-                <div className="grid w-full items-center gap-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input 
-                    id="email" 
-                    name="email"
-                    placeholder="Enter your email" 
-                    type="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-              </div>
+        <CardContent className="space-y-6">
+          <div className="flex flex-col items-center py-6 space-y-4">
+            <div className="h-20 w-20 rounded-full bg-primary/10 flex items-center justify-center">
+              <Building2 className="h-10 w-10 text-primary" />
             </div>
-            
-            <div className="mt-4">
-              <div className="flex items-start space-x-2 pt-2">
-                <Checkbox 
-                  id="authorize" 
-                  checked={formData.authorize}
-                  onCheckedChange={handleCheckboxChange}
-                />
-                <div className="grid gap-1.5">
-                  <Label htmlFor="authorize" className="text-sm font-normal leading-relaxed">
-                    I authorize verification of my bank account via Stripe and agree to enable investment-related transfers.
-                  </Label>
-                </div>
-              </div>
-            </div>
-            
-            <div className="text-xs text-muted-foreground">
-              <p>This email will be used by Stripe for instant bank account verification.</p>
-            </div>
-            
-            <Button 
-              type="submit" 
-              className="w-full mt-4"
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? 'Submitting...' : 'Link Bank Account'}
-            </Button>
-            
-            <div className="text-xs text-muted-foreground pt-4">
-              <p className="flex items-center gap-1">
-                <Info className="h-3 w-3" />
-                After submission, Stripe will validate your account. You may be prompted to complete micro-deposit or instant verification.
+            <div className="text-center space-y-2">
+              <h3 className="text-lg font-semibold">Connect Your Bank</h3>
+              <p className="text-sm text-muted-foreground max-w-sm">
+                You&apos;ll be securely redirected to log in to your bank. RMINT never sees your banking credentials.
               </p>
             </div>
-          </form>
+            <Button
+              onClick={handleConnectBank}
+              disabled={isConnecting}
+              size="lg"
+              className="w-64"
+            >
+              {isConnecting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                  Connecting...
+                </>
+              ) : (
+                'Connect Bank Account'
+              )}
+            </Button>
+          </div>
+
+          <Alert variant="default" className="bg-muted/50 border-border text-sm text-muted-foreground">
+            <Info className="h-5 w-5" />
+            <AlertDescription>
+              Stripe Financial Connections uses your bank&apos;s login for secure, instant verification.
+              No routing or account numbers needed.
+            </AlertDescription>
+          </Alert>
         </CardContent>
       </Card>
     </div>

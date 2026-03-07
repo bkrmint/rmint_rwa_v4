@@ -1,1 +1,1 @@
-// Blockchain server-side library functions
+export const blockchainConfig = {};

@@ -246,6 +246,82 @@ All layout components are designed to be responsive by default:
 4. **Height Constraints**: Use appropriate height tokens for content areas to maintain consistency
 5. **Overflow Management**: Always handle potential content overflow with ScrollArea
 
+## Three-Column Viewport Layout (Investor Dashboard)
+
+The investor dashboard uses a fixed-viewport, three-column layout where each column scrolls independently. No page-level scrolling occurs.
+
+### Viewport Structure
+
+```
+h-screen
+  └─ flex justify-center w-full
+      └─ max-w-[1440px] h-full (shadow-sm bg-background)
+          ├─ Left Sidebar    (flex-shrink-0 w-64/w-16)
+          ├─ Main Column     (flex-grow flex-col h-full overflow-hidden)
+          │   ├─ Header      (h-14 shrink-0, breadcrumb + toggles)
+          │   └─ <main>      (flex-1 min-h-0 overflow-hidden)
+          │       └─ Role Layout (investor/admin/chef)
+          └─ Copilot Panel   (w-80, investor only)
+```
+
+### File Hierarchy
+
+| Layer | File | Responsibility |
+|-------|------|---------------|
+| Root viewport | `src/components/layout/layout-client.tsx` | `h-screen` container, sidebar, header, `<main>` pass-through |
+| Role layout | `src/app/(dashboard)/investor/layout.tsx` | CopilotKit provider, two-column split (content + copilot), scrolling, padding |
+| Role layout | `src/app/(dashboard)/admin/layout.tsx` | Default scroll wrapper (`overflow-y-auto px-6 py-6`) |
+| Role layout | `src/app/(dashboard)/chef/layout.tsx` | Default scroll wrapper (`overflow-y-auto px-6 py-6`) |
+| Copilot panel | `src/components/chat/CopilotPanel.tsx` | `w-80` fixed-width panel, chat messages scroll internally |
+
+### Height Chain (Critical)
+
+The height chain must be unbroken from `h-screen` down to the copilot panel. If any ancestor uses `auto` height, the copilot panel will grow unbounded.
+
+```
+h-screen (viewport)
+  └─ h-full (max-w-1440px container, via flex)
+      └─ h-full overflow-hidden (main content column)
+          └─ flex-1 min-h-0 overflow-hidden (<main>)
+              └─ h-full overflow-hidden (investor layout flex row)
+                  ├─ flex-1 overflow-y-auto (content column, scrolls)
+                  └─ w-80 h-full overflow-hidden (copilot panel, fixed)
+```
+
+Key rule: `<main>` uses `overflow-hidden` (not `overflow-auto`). It does NOT wrap children in a padding div. Each role layout is responsible for its own padding and scroll behavior.
+
+### Column Dimensions (at 1440px)
+
+| State | Left Sidebar | Content Area | Copilot Panel |
+|-------|-------------|-------------|--------------|
+| Nav expanded, copilot open | 256px | 864px | 320px |
+| Nav collapsed, copilot open | 64px | 1056px | 320px |
+| Nav expanded, copilot closed | 256px | 1184px | 0px |
+
+### Scroll Behavior
+
+- **Left sidebar**: Vertical only (`overflow-y-auto` on nav items)
+- **Middle content**: Vertical always, horizontal when content overflows (`overflow-y-auto overflow-x-auto`)
+- **Copilot panel**: Vertical only within chat messages area (CopilotKit handles internally via `.copilotKitMessages`)
+- **Overall viewport**: Fixed at `h-screen`, no page-level scrolling
+
+### Responsive Behavior
+
+- Below `lg` (1024px): Copilot panel is hidden (`hidden lg:flex`), a floating toggle button appears at bottom-right
+- Sidebar collapse/expand toggles between `w-64` and `w-16`
+
+### CopilotKit Styling
+
+CopilotKit CSS is imported before `globals.css` so RMINT design system overrides take precedence. The copilot panel uses sidebar design tokens:
+
+- Background: `--sidebar`
+- Borders: `--sidebar-border`
+- Text: `--foreground` (assistant), `--primary-foreground` (user)
+- User message bubbles: `--primary` (warm peach/orange)
+- Input area: `--card` background, `--sidebar-border` border
+- Border radius: `--radius` (0.625rem) on messages and input
+- Font: `--font-sans` (Plus Jakarta Sans), 0.875rem (14px)
+
 ## Implementation Roadmap
 
 1. Create base layout components in `src/components/layouts/`

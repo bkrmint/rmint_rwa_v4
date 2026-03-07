@@ -40,11 +40,9 @@ type UserRole =
 export function LayoutClient({ children, userRole }: { children: React.ReactNode; userRole?: UserRole }) {
   const [sidebarExpanded, setSidebarExpanded] = useState(true);
   const pathname = usePathname();
-  const isAuthRoute = pathname?.startsWith('/auth');
+  const isAuthRoute = pathname?.startsWith('/auth') || pathname?.startsWith('/onboarding') || pathname?.startsWith('/dev');
   
-  // Ensure role is lowercase and log it
   const normalizedRole = userRole?.toLowerCase() as UserRole | undefined;
-  console.log('LayoutClient - Original role:', userRole, 'Normalized role:', normalizedRole, 'Pathname:', pathname);
   
   const toggleSidebar = () => {
     setSidebarExpanded(!sidebarExpanded);
@@ -81,7 +79,7 @@ export function LayoutClient({ children, userRole }: { children: React.ReactNode
         {/* Center the entire application with proper z-index */}
         <div className="flex justify-center w-full h-screen">
           {/* Fixed width container with position relative to contain sidebars */}
-          <div className="relative flex w-full max-w-screen-xl h-full shadow-sm bg-background">
+          <div className="relative flex w-full max-w-[1440px] h-full shadow-sm bg-background">
             {/* Sidebar Container */}
             <div className={cn(
               "flex-shrink-0 h-full transition-all duration-300",
@@ -90,7 +88,6 @@ export function LayoutClient({ children, userRole }: { children: React.ReactNode
               {sidebarExpanded ? (
                 // Expanded Sidebar
                 (() => {
-                  console.log('Rendering expanded sidebar for normalized role:', normalizedRole);
                   const sidebarMap: SidebarMap = {
                     "chef": <ChefSidebar className="h-full transition-all duration-300" />,
                     "investor": <InvestorSidebar className="h-full transition-all duration-300" />,
@@ -102,27 +99,17 @@ export function LayoutClient({ children, userRole }: { children: React.ReactNode
                     "restaurant": <Sidebar className="h-full transition-all duration-300" initialRole="restaurant" />,
                   };
                   const selectedSidebar = sidebarMap[normalizedRole as UserRole];
-                  console.log('Selected sidebar for role:', normalizedRole, 'Found:', !!selectedSidebar, 'Sidebar type:', selectedSidebar?.type?.name);
-                  
-                  // If no sidebar is found, log an error and use the appropriate sidebar based on the path
                   if (!selectedSidebar) {
-                    console.error('No sidebar found for role:', normalizedRole);
-                    // If we're in an investor path, use the investor sidebar
                     if (pathname?.startsWith('/investor')) {
-                      console.log('Using investor sidebar based on path');
                       return <InvestorSidebar className="h-full transition-all duration-300" />;
                     }
-                    // Default to admin sidebar for other cases
-                    console.log('Defaulting to admin sidebar');
                     return <Sidebar className="h-full transition-all duration-300" initialRole="admin" />;
                   }
-                  
                   return selectedSidebar;
                 })()
               ) : (
                 // Collapsed Sidebar (Rail)
                 (() => {
-                  console.log('Rendering collapsed sidebar for normalized role:', normalizedRole);
                   const railMap: SidebarMap = {
                     "chef": <ChefSidebarRail className="h-full transition-all duration-300" />,
                     "investor": <InvestorSidebarRail className="h-full transition-all duration-300" />,
@@ -134,28 +121,19 @@ export function LayoutClient({ children, userRole }: { children: React.ReactNode
                     "restaurant": <SidebarRail className="h-full transition-all duration-300" items={adminRailItems} />,
                   };
                   const selectedRail = railMap[normalizedRole as UserRole];
-                  console.log('Selected rail for role:', normalizedRole, 'Found:', !!selectedRail, 'Rail type:', selectedRail?.type?.name);
-                  
-                  // If no rail is found, log an error and use the appropriate rail based on the path
                   if (!selectedRail) {
-                    console.error('No rail found for role:', normalizedRole);
-                    // If we're in an investor path, use the investor rail
                     if (pathname?.startsWith('/investor')) {
-                      console.log('Using investor rail based on path');
                       return <InvestorSidebarRail className="h-full transition-all duration-300" />;
                     }
-                    // Default to admin rail for other cases
-                    console.log('Defaulting to admin rail');
                     return <SidebarRail className="h-full transition-all duration-300" items={adminRailItems} />;
                   }
-                  
                   return selectedRail;
                 })()
               )}
             </div>
             
             {/* Main Content - flex-grow to fill remaining space */}
-            <div className="flex-grow flex flex-col overflow-auto transition-all duration-300">
+            <div className="flex-grow flex flex-col h-full overflow-hidden transition-all duration-300">
               {/* Breadcrumb Header - Fixed at top */}
               <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center border-b border-sidebar-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
                 <div className="flex items-center gap-3 px-4">
@@ -166,11 +144,9 @@ export function LayoutClient({ children, userRole }: { children: React.ReactNode
                 </div>
               </header>
               
-              {/* Page Content with padding-top to account for fixed header */}
-              <main className="flex-1 px-6 overflow-y-auto">
-                <div className="py-6">
-                  {children}
-                </div>
+              {/* Page Content — each role layout handles its own scrolling */}
+              <main className="flex-1 min-h-0 overflow-hidden">
+                {children}
               </main>
             </div>
           </div>

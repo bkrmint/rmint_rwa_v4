@@ -1,0 +1,30 @@
+---
+description: React and Next.js component conventions
+globs: src/**/*.tsx
+alwaysApply: false
+---
+
+# React & Next.js Conventions
+
+## Components
+- Default to **Server Components**. Only add `"use client"` when you need hooks, event handlers, or browser APIs.
+- Export components as named exports, not default (except `page.tsx` and `layout.tsx` which Next.js requires as default).
+- Colocate component-specific types in the same file.
+
+## Hooks
+- Extract reusable logic into custom hooks in `src/hooks/`.
+- Prefix custom hooks with `use`.
+- Never call hooks conditionally or inside loops.
+
+## Data Fetching
+- Server Components: fetch data directly or use Drizzle queries.
+- Client Components: use `@tanstack/react-query` for server state.
+- API calls: use `fetch("/api/...")` for now. When migrating to Eden Treaty, use the `api` client from `@/lib/eden`.
+
+## Forms
+- Use `react-hook-form` with `zod` resolvers for form validation.
+- Show loading states and error messages for all form submissions.
+
+## Tailwind
+- Use `cn()` helper from `@/lib/utils` for conditional classes.
+- Prefer shadcn/ui primitives over custom implementations.

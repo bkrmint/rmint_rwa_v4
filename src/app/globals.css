@@ -165,3 +165,127 @@
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
 }
+
+/* CopilotKit theme overrides -- map to RMINT design system tokens */
+:root {
+  --copilot-kit-primary-color: var(--input);
+  --copilot-kit-contrast-color: var(--foreground);
+  --copilot-kit-background-color: var(--sidebar);
+  --copilot-kit-input-background-color: var(--card);
+  --copilot-kit-secondary-color: var(--card);
+  --copilot-kit-secondary-contrast-color: var(--foreground);
+  --copilot-kit-separator-color: var(--sidebar-border);
+  --copilot-kit-muted-color: var(--muted-foreground);
+  --copilot-kit-error-background: var(--destructive);
+  --copilot-kit-error-border: var(--destructive);
+  --copilot-kit-error-text: var(--destructive-foreground);
+}
+.dark {
+  --copilot-kit-primary-color: var(--input);
+  --copilot-kit-contrast-color: var(--foreground);
+  --copilot-kit-background-color: var(--sidebar);
+  --copilot-kit-input-background-color: var(--card);
+  --copilot-kit-secondary-color: var(--card);
+  --copilot-kit-secondary-contrast-color: var(--foreground);
+  --copilot-kit-separator-color: var(--sidebar-border);
+  --copilot-kit-muted-color: var(--muted-foreground);
+  --copilot-kit-error-background: var(--destructive);
+  --copilot-kit-error-border: var(--destructive);
+  --copilot-kit-error-text: var(--destructive-foreground);
+}
+
+/* Font family: Plus Jakarta Sans across all CopilotKit elements */
+.copilotKitMessage,
+.copilotKitInput,
+.copilotKitInput > textarea,
+.copilotKitHeader,
+.copilotKitMessagesFooter {
+  font-family: var(--font-sans);
+}
+
+/* Message bubbles: match RMINT border-radius and typography */
+.copilotKitMessage {
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.copilotKitMessage.copilotKitUserMessage {
+  border-radius: var(--radius);
+}
+
+.copilotKitMessage.copilotKitAssistantMessage {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* Assistant markdown headings */
+.copilotKitMessage.copilotKitAssistantMessage h1,
+.copilotKitMessage.copilotKitAssistantMessage h2,
+.copilotKitMessage.copilotKitAssistantMessage h3,
+.copilotKitMessage.copilotKitAssistantMessage h4 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  margin-top: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+.copilotKitMessage.copilotKitAssistantMessage h1 { font-size: 1.125rem; }
+.copilotKitMessage.copilotKitAssistantMessage h2 { font-size: 1rem; }
+.copilotKitMessage.copilotKitAssistantMessage h3 { font-size: 0.9375rem; }
+.copilotKitMessage.copilotKitAssistantMessage h4 { font-size: 0.875rem; }
+
+/* Assistant markdown lists and paragraphs */
+.copilotKitMessage.copilotKitAssistantMessage ul,
+.copilotKitMessage.copilotKitAssistantMessage ol {
+  padding-left: 1.25rem;
+  margin: 0.25rem 0;
+}
+.copilotKitMessage.copilotKitAssistantMessage li {
+  margin-bottom: 0.125rem;
+}
+.copilotKitMessage.copilotKitAssistantMessage p {
+  margin-bottom: 0.375rem;
+}
+.copilotKitMessage.copilotKitAssistantMessage p:last-child {
+  margin-bottom: 0;
+}
+.copilotKitMessage.copilotKitAssistantMessage strong {
+  font-weight: 600;
+}
+.copilotKitMessage.copilotKitAssistantMessage code {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  background: var(--muted);
+  padding: 0.125rem 0.3rem;
+  border-radius: 0.25rem;
+}
+
+/* Input area: match RMINT border-radius and sizing */
+.copilotKitInput {
+  border-radius: var(--radius);
+  min-height: 60px;
+}
+.copilotKitInput > textarea {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.copilotKitInput > textarea::placeholder {
+  color: var(--muted-foreground);
+}
+
+/* Send/control button colors */
+.copilotKitInputControlButton:not([disabled]) {
+  color: var(--primary);
+}
+.copilotKitInputControlButton:not([disabled]):hover {
+  color: var(--accent);
+}
+
+/* Messages area scrollbar: subtle, matching sidebar */
+.copilotKitMessages::-webkit-scrollbar {
+  width: 4px;
+}
+.copilotKitMessages::-webkit-scrollbar-thumb {
+  background-color: var(--sidebar-border);
+  border-radius: 10rem;
+}

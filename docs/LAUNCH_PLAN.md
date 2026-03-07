@@ -1,4 +1,4 @@
-# RMINT RWA Platform: Gap Analysis & Accelerated Launch Plan
+`# RMINT RWA Platform: Gap Analysis & Accelerated Launch Plan
 
 **Version:** 1.0
 **Date:** February 17, 2026
@@ -17,6 +17,9 @@
 7. [Files Requiring Immediate Attention](#7-files-requiring-immediate-attention)
 8. [Risk Register](#8-risk-register)
 9. [Reference Materials](#9-reference-materials)
+10. [Security Standards & Solidity Patterns Reference](#10-security-standards--solidity-patterns-reference)
+11. [Audit Readiness -- From Auditor's Point of View](#11-audit-readiness----from-auditors-point-of-view)
+12. [Gnosis Safe Treasury Integration Plan](#12-gnosis-safe-treasury-integration-plan)
 
 ---
 
@@ -829,6 +832,28 @@ These decisions should be made before starting Phase 1.
 - [ERC-3643 Documentation](https://docs.erc3643.org/)
 - [ERC-3643 GitHub](https://github.com/ERC-3643/ERC-3643)
 
+### Security Audit References
+- [QuillAudits -- Top 10 RWA Attack Vectors](https://www.quillaudits.com/blog/rwa/top-10-rwa-attack-vectors) -- RWA-specific security risks and mitigations
+- [QuillAudits -- Audit Readiness Checklist](https://www.quillaudits.com/blog/web3-security/smart-contract-audit-readiness-checklist) -- Pre-audit preparation guide
+- [QuillAudits -- RWA Security Audit Service](https://www.quillaudits.com/services/rwa-security-audit) -- RWA-specialized audit methodology
+- [QuillAudits -- Access Control: Top Crypto Attack Vector](https://www.quillaudits.com/blog/web3-security/access-control-flaw-remain-top-crypto-attack-vector) -- Why access control remains #1 attack vector
+- [Cyfrin -- Permissioned Capital Market Vulnerabilities](https://www.cyfrin.io/blog/vulnerabilities-in-permissioned-capital-market-smart-contract-protocols) -- TradFi/RWA-specific vulnerability classes from private audits
+- [Cyfrin -- Solodit Audit Checklist](https://solodit.cyfrin.io/checklist) -- ~380 audit checks across all categories
+- [Cyfrin -- Audit Checklist (GitHub)](https://github.com/Cyfrin/audit-checklist) -- Raw JSON checklist for automation
+- [Cyfrin -- Reentrancy Attacks](https://www.cyfrin.io/blog/what-is-a-reentrancy-attack-solidity-smart-contracts) -- Types and prevention strategies
+- [Cyfrin -- Front-Running Attacks](https://www.cyfrin.io/blog/solodit-checklist-explained-4-front-running-attacks) -- Commit-reveal, dust transactions, two-tx actions
+- [Cyfrin -- Rug Pull Prevention](https://www.cyfrin.io/blog/solodit-checklist-explained-10-rug-pull) -- Centralization risk and admin key management
+- [Cyfrin -- Web3 Operational Security](https://www.cyfrin.io/blog/web3-operational-security-design-processes-infrastructure) -- Key management, layered defense
+
+### Solidity Patterns References (RareSkills)
+- [RareSkills -- SafeERC20](https://www.rareskills.io/post/safe-erc20) -- Why and how to use SafeERC20
+- [RareSkills -- Custom Errors](https://www.rareskills.io/post/solidity-custom-errors) -- Gas savings and structured error data
+- [RareSkills -- Storage Packing](https://www.rareskills.io/post/solidity-storage) -- Efficient struct layout
+- [RareSkills -- UUPS Proxy](https://www.rareskills.io/post/uups-proxy) -- Upgrade pattern implementation
+- [RareSkills -- ERC20 Snapshot](https://www.rareskills.io/post/erc20-snapshot) -- Snapshot-based dividend distribution
+- [RareSkills -- EIP-1167 Minimal Proxy](https://www.rareskills.io/post/eip-1167-minimal-proxy-standard) -- Factory gas optimization
+- [RareSkills -- ReentrancyGuard](https://www.rareskills.io/post/where-to-find-solidity-reentrancy-attacks) -- Guard placement and patterns
+
 ### Regulatory
 - [SEC Statement on Tokenized Securities (2026)](https://www.sec.gov/newsroom/speeches-statements/cf-crypto-securities-041025-offerings-registrations-securities-crypto-asset-markets)
 - [Fenwick - Tokenized RWAs: Pathways to SEC Registration](https://www.fenwick.com/insights/publications/tokenized-real-world-assets-pathways-to-sec-registration)
@@ -841,12 +866,544 @@ These decisions should be made before starting Phase 1.
 - [Ondo Finance (USDY)](https://ondo.finance/)
 - [Securitize](https://securitize.io/)
 
+### Treasury & Multi-sig
+- [Safe{Wallet} (Gnosis Safe)](https://safe.global/) -- Multi-sig treasury management
+- [Safe{Core} SDK Documentation](https://docs.safe.global/sdk/overview) -- Protocol Kit, API Kit, Relay Kit
+- [Safe Protocol Kit](https://docs.safe.global/sdk/protocol-kit) -- Deploy, create transactions, sign, execute
+
 ### Technical
 - [Neon + Drizzle Setup Guide](https://neon.tech/guides/drizzle-local-vercel)
 - [Alchemy Account Kit](https://accountkit.alchemy.com/)
 - [Base L2 Documentation](https://docs.base.org/)
 - [Foundry Book](https://book.getfoundry.sh/)
 - [OpenZeppelin Contracts](https://docs.openzeppelin.com/contracts/)
+
+---
+
+## 10. Security Standards & Solidity Patterns Reference
+
+This section documents every security pattern and standard used (or planned) across RMINT smart contracts. It serves as a single reference for the development team and future auditors.
+
+### 10.1 Token Standard: ERC-3643 (T-REX)
+
+**Why ERC-3643:** Purpose-built for regulated securities with $28B+ tokenized. Provides built-in compliance hooks, identity registry, and freeze/seize capabilities required by SEC Reg D.
+
+| Feature | How RMINT Uses It |
+|---|---|
+| Identity Registry | `IdentityRegistry.sol` -- on-chain KYC whitelist; every transfer checks `isVerified()` |
+| Compliance Hooks | `ComplianceModule.sol` -- `canTransfer()` called in `RMOTToken._update()` before every transfer |
+| Freeze/Seize | `RMOTToken.freezeAccount()` / `forceTransfer()` -- regulatory enforcement |
+| Transfer Restrictions | Jurisdiction blacklist, per-address lockup, max holders per jurisdiction |
+
+**Contract:** `contracts/src/RMOTToken.sol`
+**Reference:** [ERC-3643 Documentation](https://docs.erc3643.org/)
+
+### 10.2 Access Control: Role-Based (RBAC)
+
+Uses OpenZeppelin v5 `AccessControlEnumerable` across all contracts. Follows the principle of least privilege -- each role has the minimum permissions needed.
+
+**Role Hierarchy:**
+
+```
+DEFAULT_ADMIN_ROLE (owner)
+├── MINTER_ROLE        -- RMOTToken: mint initial supply (renounced after initial mint)
+├── COMPLIANCE_ROLE    -- RMOTToken: freeze/unfreeze, forceTransfer
+│                      -- ComplianceModule: blacklist jurisdictions, set lockups
+├── REGULATOR_ROLE     -- RMOTToken: emergencyPause (global halt)
+├── REGISTRAR_ROLE     -- IdentityRegistry: register/remove/update identities
+└── DEPLOYER_ROLE      -- TokenFactory: deploy restaurant contract suites
+```
+
+**Key Design Decisions:**
+- `MINTER_ROLE` is renounced after initial mint, making supply immutable (SPEC_CHANGES.md Section 4.3)
+- No function is publicly callable for state changes without a role check
+- `DEFAULT_ADMIN_ROLE` is the only role that can grant/revoke other roles
+- All role changes emit events for audit trail
+
+### 10.3 Security Patterns in Use
+
+#### Check-Effects-Interactions (CEI)
+
+All state mutations happen before external calls. Used in `RMOTToken._update()` where compliance checks (effects) occur before the actual transfer (interaction).
+
+**Reference:** [Cyfrin -- Reentrancy Attacks](https://www.cyfrin.io/blog/what-is-a-reentrancy-attack-solidity-smart-contracts)
+
+#### ReentrancyGuard (OpenZeppelin)
+
+Applied to functions that make external calls or handle value transfers:
+- **Current:** `RMOTToken.forceTransfer()` (uses `nonReentrant`)
+- **Planned:** `TokenSale.purchase()`, `ChefVesting.claim()`, `RevenueDistributor.claimDividend()`
+
+#### SafeERC20 (OpenZeppelin)
+
+Wraps ERC-20 calls (`transfer`, `transferFrom`, `approve`) to handle non-standard tokens (e.g., USDT which returns no bool). Used for all USDC interactions.
+
+- **Planned:** `TokenSale.sol` (accepting USDC payments), `RevenueDistributor.sol` (distributing USDC dividends)
+- **Import:** `import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";`
+
+**Reference:** [RareSkills -- SafeERC20](https://www.rareskills.io/post/safe-erc20)
+
+#### ERC20Pausable
+
+Global circuit breaker allowing `REGULATOR_ROLE` to halt all transfers immediately. Inherited by `RMOTToken.sol`.
+
+#### Account Freeze/Seize
+
+Regulatory compliance mechanism:
+- `freezeAccount(address)` -- blocks all transfers to/from the account
+- `forceTransfer(from, to, amount)` -- legal recovery (court orders, AML seizure)
+- Both gated by `COMPLIANCE_ROLE` and emit indexed events
+
+#### Custom Errors (Planned Migration)
+
+Migrating from string reverts to custom errors. Saves ~200 gas per revert and provides structured error data for off-chain parsing.
+
+```solidity
+// Before (current):
+require(condition, "RMOTToken: transfer not compliant");
+
+// After (planned):
+error TransferNotCompliant(address from, address to, uint256 amount);
+if (!condition) revert TransferNotCompliant(from, to, amount);
+```
+
+**Reference:** [RareSkills -- Custom Errors](https://www.rareskills.io/post/solidity-custom-errors)
+
+#### Storage Packing
+
+Planned for `IdentityRegistry.Identity` struct -- downsize `registeredAt` from `uint256` to `uint48` (sufficient until year 8.9M) to pack with `countryCode` (uint16) and `isVerified` (bool) into a single 32-byte storage slot.
+
+```solidity
+// Before: 3 storage slots
+struct Identity {
+    uint16 countryCode;    // slot 1
+    bool isVerified;       // slot 2
+    uint256 registeredAt;  // slot 3
+}
+
+// After: 1 storage slot
+struct Identity {
+    uint16 countryCode;    // ─┐
+    bool isVerified;       //  ├── slot 1 (packed)
+    uint48 registeredAt;   // ─┘
+    bytes32 kycHash;       // slot 2
+}
+```
+
+**Reference:** [RareSkills -- Storage Packing](https://www.rareskills.io/post/solidity-storage)
+
+#### Immutable Variables
+
+Constructor-set values that never change are declared `immutable`, saving gas on every read (no SLOAD, value inlined in bytecode):
+- `RMOTToken`: `spvEntity`, `identityRegistry`, `complianceModule`
+- `TokenFactory`: none currently (consider for future optimization)
+
+### 10.4 Upgrade Patterns
+
+| Contract | Upgradeable? | Pattern | Rationale |
+|---|---|---|---|
+| RMOTToken | **No** (immutable) | N/A | Investors need assurance token logic won't change |
+| IdentityRegistry | **Yes** | UUPS Proxy | Compliance rules may evolve with regulations |
+| ComplianceModule | **Yes** | UUPS Proxy | Transfer restriction logic may need updates |
+| TokenFactory | **Yes** | UUPS Proxy | May need to update deployment templates |
+| TokenSale | **No** (immutable) | N/A | Sale terms are fixed per offering |
+| ChefVesting | **No** (immutable) | N/A | Vesting terms are contractual commitments |
+| DividendDistributor | **Yes** | UUPS Proxy | Distribution logic may be refined |
+| CollateralVault | **Yes** | UUPS + Timelock | DeFi logic evolves; needs extra safety |
+| RMUSD | **Yes** | UUPS + Timelock | Stablecoin may need upgrades |
+
+**UUPS Proxy (EIP-1822):** Upgrade logic lives in the implementation contract, not the proxy. Smaller proxy bytecode, lower deployment cost. Uses OZ `UUPSUpgradeable`.
+
+**TimelockController (OpenZeppelin):**
+- 48-hour delay for parameter changes
+- 72-hour delay for contract upgrades
+- Emergency pause is immediate (no timelock)
+
+**Reference:** [SPEC_CHANGES.md Section 4.5](SPEC_CHANGES.md), [RareSkills -- UUPS Proxy](https://www.rareskills.io/post/uups-proxy)
+
+### 10.5 ERC20Snapshot for Dividend Distribution
+
+`RMOTToken` will inherit `ERC20Snapshot` (OZ) to enable fair pro-rata dividend distribution:
+
+1. Admin deposits revenue into `RevenueDistributor` and triggers `snapshot()` on the RMOT token
+2. Snapshot records every holder's balance at that block
+3. Each holder can claim their share: `(holderBalanceAtSnapshot / totalSupplyAtSnapshot) * epochRevenue`
+4. Historical snapshots are immutable -- no retroactive manipulation
+
+This prevents the "checkpoint bypass" attack vector identified by QuillAudits (AV-3).
+
+**Reference:** [RareSkills -- ERC20 Snapshot](https://www.rareskills.io/post/erc20-snapshot)
+
+### 10.6 EIP-1167 Minimal Proxy (Deferred)
+
+**Status:** Deferred to post-launch optimization.
+
+For future `TokenFactory` gas optimization: instead of deploying full contract bytecode for each restaurant, deploy a minimal proxy (~45 bytes) that delegates all calls to a single implementation. Saves ~90% deployment gas.
+
+**Reference:** [RareSkills -- EIP-1167 Minimal Proxy](https://www.rareskills.io/post/eip-1167-minimal-proxy-standard)
+
+### 10.7 EIP-712 Typed Data Signatures (Phase 2)
+
+For reserve proofs -- off-chain financial data (NAV, revenue attestations) must be signed using EIP-712 typed data to prevent replay attacks and ensure data integrity:
+
+```solidity
+struct ReserveProof {
+    uint256 timestamp;
+    address assetAddress;        // RMOT contract address
+    uint256 totalValueUSD;       // 18-decimal USD value
+    uint256 circulatingShares;   // Total outstanding RMOT supply
+    bytes32 docMerkleRoot;       // Merkle root of supporting documents
+}
+```
+
+**Reference:** [SPEC_CHANGES.md Section 12.1](SPEC_CHANGES.md)
+
+### 10.8 Merkle Proof Document Verification (Phase 2)
+
+Legal documents, financial statements, and audit reports are batched using Merkle trees:
+- Individual documents hashed and uploaded to IPFS
+- Merkle root of all document hashes stored on-chain
+- Anyone can verify document inclusion using `MerkleProof.verify()`
+- Uses OpenZeppelin's `MerkleProof` library
+
+### 10.9 Circuit Breakers
+
+Per QuillAudits guidance, all financial contracts implement hard-coded circuit breakers:
+
+```solidity
+uint256 public constant MAX_DAILY_MINT = 1_000_000e18;        // Max RMUSD minted per day
+uint256 public constant MAX_SINGLE_TRANSFER = 500_000e18;     // Max single RMOT transfer
+uint256 public constant ORACLE_STALENESS_THRESHOLD = 86400;   // 24 hours
+```
+
+- `MAX_SINGLE_TRANSFER` prevents catastrophic single-transaction losses
+- `ORACLE_STALENESS_THRESHOLD` prevents stale price data from being used in calculations
+- `MAX_DAILY_MINT` prevents runaway minting in the event of an oracle compromise
+
+---
+
+## 11. Audit Readiness -- From Auditor's Point of View
+
+This section documents how RMINT contracts address known attack vectors identified by leading security audit firms specializing in RWA and Permissioned Capital Market (PCM) protocols. Use this as a self-assessment checklist before engaging an external auditor.
+
+### 11.1 RWA-Specific Attack Vectors (QuillAudits)
+
+Source: [QuillAudits -- Top 10 RWA Attack Vectors Every Developer Must Watch](https://www.quillaudits.com/blog/rwa/top-10-rwa-attack-vectors) (January 2026)
+
+| # | Attack Vector | Description | RMINT Mitigation | Status |
+|---|---|---|---|---|
+| AV-1 | Missing access controls on critical parameters | Unrestricted setters allow anyone to modify multi-sig thresholds, re-initialize contracts, or bypass ownership checks | All setters gated by `AccessControlEnumerable` roles. `ComplianceModule.setToken()` is one-time-only. No public initializers. | Done |
+| AV-2 | Incomplete state resets in recovery | Recovery/cancellation leaves stale state, allowing execution after revocation | `forceTransfer()` uses `_bypassCompliance` flag that is set to `true` and reset to `false` atomically in the same function call. No dangling state. | Done |
+| AV-3 | Checkpoint bypasses / accounting drifts | Mint/burn functions bypass checkpoint updates, causing manipulated votes or dividends | `ERC20Snapshot` (planned) routes all balance mutations through `_update()` which triggers snapshot checkpoints. No alternate mint/burn paths exist. | Planned |
+| AV-4 | Private key compromise | Stolen admin keys drain treasury or manipulate contracts | Gnosis Safe multi-sig for all treasury operations. `TimelockController` (planned) on admin parameter changes. `REGULATOR_ROLE` can emergency-pause independently. | Planned |
+| AV-5 | Unauthorized modifications to locking states | Anyone can lock/unlock tokens, causing DoS or compliance bypass | Only `COMPLIANCE_ROLE` can call `setLockup()` on `ComplianceModule`. Lockup expiry is checked in `canTransfer()` on every transfer. | Done |
+| AV-6 | Incomplete freeze enforcement | Frozen accounts can still claim rewards, vote, or transfer via alternate paths | Freeze check is in `RMOTToken._update()` -- the single hook for ALL token movements (transfer, mint, burn). No code path bypasses this check. | Done |
+| AV-7 | Bypass of lock checks in batch operations | Batch transfer functions skip per-item lock validation | No batch transfer function exists. All transfers (including multi-recipient distributions) go through individual `transfer()` calls which invoke `_update()`. | Done |
+| AV-8 | Permanent asset locks from absent guardians | Deploying without guardians or removing all leads to permanent locks | Safe deployment requires minimum signers. `TokenFactory.deployRestaurantToken()` validates all addresses are non-zero. | Planned |
+| AV-9 | Centralized oracle compromise | Single-point oracle feeds manipulated NAV data | Phase 2 oracle design: multi-sig update requirement, deviation threshold checks (`abs(newNAV - lastNAV) < maxDeviation`), staleness threshold (24h), EIP-712 signed proofs. | Planned |
+| AV-10 | Double-charge in token splitting | Splitting operations pull fresh balances instead of repartitioning | Not applicable -- RMOT does not implement ERC-3525 semi-fungible splitting. Tokens are standard ERC-20 fungible. | N/A |
+
+### 11.2 Permissioned Capital Market Vulnerabilities (Cyfrin)
+
+Source: [Cyfrin -- Vulnerabilities in Permissioned Capital Market Protocols](https://www.cyfrin.io/blog/vulnerabilities-in-permissioned-capital-market-smart-contract-protocols) (February 2026)
+
+Cyfrin identifies vulnerability classes specific to TradFi/RWA protocols based on private audit findings across institutional clients. RMINT is a Permissioned Capital Market protocol (KYC-gated, regulated securities) and these findings are directly applicable.
+
+| # | Vulnerability Class | Description | RMINT Mitigation |
+|---|---|---|---|
+| PCM-1 | Tracking data corruption subverts compliance | Compliance hooks get incorrect data as inputs due to corrupted tracking data, causing silent regulatory violations | Single `_update()` hook in `RMOTToken` enforces all compliance checks. `ComplianceModule.transferred()` is called only from `_update()` via `onlyToken` modifier. No duplicate or orphaned tracking hooks. |
+| PCM-2 | Admin actions result in inconsistent state | Force-cancel, force-redeem, or credential updates leave data points corrupted | `freezeAccount()`/`unfreezeAccount()` are atomic single-storage-write operations. `forceTransfer()` sets and resets `_bypassCompliance` in the same call. `IdentityRegistry.removeIdentity()` fully deletes the identity struct. |
+| PCM-3 | Privilege misconfiguration and escalation | Missing admin functions for key compromise response; users direct output to non-KYC addresses; inherited public functions bypass access control | All transfers check `identityRegistry.isVerified()` for both sender and receiver in `_update()`. `AccessControlEnumerable` allows enumeration of all role holders for emergency revocation. Inherited ERC-20 functions (`transfer`, `transferFrom`, `mint`, `burn`) all route through `_update()`. |
+| PCM-4 | Front-running | Users evade admin actions (freeze, force-redeem) by front-running with transfers | Compliance checks occur at execution time in `_update()`, not at approval time. Lockup is checked on every transfer, not just on initial grant. Frozen accounts cannot transfer even if they front-run the freeze. |
+| PCM-5 | Precision loss in financial calculations | Mismatched decimal precision causes incorrect redemptions, fee calculations, or liquidity checks | RMOT uses 18 decimals (standard ERC-20). USDC (6 decimals) is normalized at the boundary: `normalizedAmount = usdcAmount * 1e12`. All internal math uses 18 decimals. Fees round against the user (round up). |
+| PCM-6 | Missing overrides on inherited functions | Standard ERC-20/ERC-721 functions remain publicly callable without compliance checks | `RMOTToken._update()` overrides the internal transfer hook that `transfer()`, `transferFrom()`, `_mint()`, and `_burn()` all call. There is no path to move tokens without passing through compliance. |
+
+### 11.3 Pre-Audit Readiness Checklist
+
+Based on [QuillAudits Audit Readiness Checklist](https://www.quillaudits.com/blog/web3-security/smart-contract-audit-readiness-checklist) (February 2026). Complete all items before engaging an external auditor.
+
+**1. Audit Scope Definition**
+- [ ] Freeze code at a specific git commit hash
+- [ ] Document branch name and repository link
+- [ ] List all contracts in scope with file paths
+- [ ] Provide testnet-deployed contract addresses (Base Sepolia)
+- [ ] Specify Solidity compiler version (0.8.24) and optimizer settings
+
+**2. Project Documentation**
+- [ ] Architecture document: [BLOCKCHAIN_DEVELOPMENT.md](BLOCKCHAIN_DEVELOPMENT.md)
+- [ ] Specification document: [LAUNCH_PLAN.md](LAUNCH_PLAN.md) (this file)
+- [ ] Spec changes and decisions: [SPEC_CHANGES.md](SPEC_CHANGES.md)
+- [ ] Token lifecycle flow diagrams
+- [ ] Role and permission matrix
+
+**3. Code Quality**
+- [ ] NatSpec documentation on all `public` and `external` functions
+- [ ] NatSpec on all interfaces
+- [ ] Consistent formatting (Solidity style guide compliance)
+- [ ] No unused imports, variables, or dead code
+- [ ] Custom errors on all revert paths (no string reverts)
+- [ ] Events emitted for all state-changing operations with indexed parameters
+
+**4. Test Suite**
+- [ ] Unit test coverage >95% (`forge coverage`)
+- [ ] Every public/external function tested for expected behavior
+- [ ] Every revert path tested with `vm.expectRevert()`
+- [ ] Gas consumption benchmarked per function (`forge test --gas-report`)
+- [ ] Edge cases tested: zero amounts, max uint256, zero address, re-entrancy attempts
+
+**5. Advanced Testing (Nice-to-Have)**
+- [ ] Fuzz tests for financial functions (TokenSale price calculation, RevenueDistributor pro-rata math)
+- [ ] Invariant tests (total supply never changes after mint renounce, frozen accounts always blocked)
+- [ ] Negative tests for all access control boundaries
+- [ ] Integration tests covering full token lifecycle on Anvil
+
+**6. Security Assumptions Document**
+- [ ] List all trust assumptions (admin is trusted, oracle is honest, Safe signers are responsive)
+- [ ] List known limitations and accepted risks
+- [ ] List areas of concern where auditors should focus extra attention:
+  - `_bypassCompliance` flag in `forceTransfer()` -- potential for misuse if `COMPLIANCE_ROLE` is compromised
+  - `ComplianceModule.setToken()` one-time setter -- no recovery if wrong address is set
+  - `TokenFactory` deploys all 3 contracts atomically -- partial deployment failure handling
+
+### 11.4 Cyfrin Solodit Audit Checklist Categories
+
+The [Cyfrin Solodit Checklist](https://solodit.cyfrin.io/checklist) contains ~380 individual audit items across multiple categories. Our contracts must pass checks in the following applicable categories:
+
+| Category | Applicability | Key Checks |
+|---|---|---|
+| **Access Control** | All contracts | Role assignments correct, no unprotected setters, admin key rotation possible, no privilege escalation paths |
+| **Reentrancy** | RMOTToken, TokenSale, ChefVesting, RevenueDistributor | All external calls after state changes (CEI), `nonReentrant` on functions with external calls or value transfers |
+| **Front-Running** | TokenSale, RMOTToken | No approval race conditions, compliance checked at execution time, no sandwich attack vectors on token purchases |
+| **Denial of Service** | All contracts | No unbounded loops, no external call dependencies that can block core functions, pause/unpause always available |
+| **ERC-20 Compliance** | RMOTToken | `transfer`/`transferFrom`/`approve`/`allowance` behave per spec, `decimals()` returns 18, `totalSupply` is accurate |
+| **Oracle Issues** | PriceOracle (Phase 2+) | Staleness checks, deviation bounds, multi-source validation, fallback on oracle failure |
+| **Rug Pull Prevention** | All admin functions | Timelock on parameter changes, multi-sig on treasury, `MINTER_ROLE` renounced, no self-destruct |
+| **Input Validation** | All contracts | Zero-address checks on all address params, amount > 0 checks, array length bounds |
+
+**Full checklist:** [github.com/Cyfrin/audit-checklist](https://github.com/Cyfrin/audit-checklist)
+
+### 11.5 Gas Optimization (Cyfrin TradFi PCM Guidance)
+
+Source: [Cyfrin -- TradFi PCM Gas Optimization](https://www.cyfrin.io/blog/vulnerabilities-in-permissioned-capital-market-smart-contract-protocols)
+
+TradFi/RWA contracts are especially "heavy" due to compliance armor and tracking hooks. The following optimizations are applied or planned:
+
+| Optimization | Description | Status |
+|---|---|---|
+| **Storage packing** | Pack related variables into single 32-byte slots (e.g., IdentityRegistry `Identity` struct) | Planned |
+| **Immutable variables** | Constructor-set values that never change use `immutable` (no SLOAD cost) | Done (`spvEntity`, `identityRegistry`, `complianceModule`) |
+| **Custom errors** | Replace string reverts with custom errors (~200 gas savings per revert) | Planned |
+| **Optimizer enabled** | Foundry optimizer at 200 runs with `via_ir = true` for stack-too-deep resolution | Done |
+| **Fail fast** | Revert as early as possible before expensive storage reads | Partial (needs review) |
+| **Cache storage reads** | Read storage once per transaction, pass to child functions | Partial (needs review) |
+| **Avoid copying full structs** | Only load needed struct fields from storage to memory | Planned |
+| **Calldata over memory** | Use `calldata` for read-only function parameters | Partial (needs review) |
+| **No default initialization** | Don't initialize variables to 0/false (already the default) | Needs review |
+
+---
+
+## 12. Gnosis Safe Treasury Integration Plan
+
+Each restaurant's RMOT token supply is held in a Gnosis Safe (Safe{Wallet}) multi-sig wallet that acts as the restaurant treasury. This section expands on the brief tasks in Section 2d and provides the full integration plan.
+
+### 12.1 Architecture
+
+```
+Restaurant Onboarding Flow:
+
+Admin UI ──► Backend API ──► Safe SDK (deploy Safe) ──► Safe{Wallet} Factory (on-chain)
+                         └──► TokenFactory.sol ──────► RMOTToken + IdentityRegistry + ComplianceModule
+
+Mint entire RMOT supply ──► Restaurant Treasury Safe (multi-sig)
+                                      │
+                    ┌─────────────────┼──────────────────┬──────────────────┐
+                    ▼                 ▼                   ▼                  ▼
+              TokenSale.sol    ChefVesting.sol      AI Engine Wallet   Performance Pool
+              (30% Investor)   (30% Chef)          (30% AI)           (10% Strategic)
+```
+
+**Per-Restaurant Safe Configuration:**
+
+| Parameter | Value |
+|---|---|
+| Signatories | RMINT Admin + Chef Representative + AI Agent Wallet |
+| Threshold | 2-of-3 (configurable per restaurant) |
+| Initial balance | 100% of restaurant RMOT supply |
+| Responsibility | Execute allocation transactions (30/30/30/10 split) |
+
+**Why Gnosis Safe:**
+- Audited by multiple tier-1 firms (OpenZeppelin, G0 Group, Runtime Verification)
+- $1T+ in total volume processed
+- Native support on Base L2
+- No custom Solidity needed -- use existing Safe factory contracts deployed on-chain
+- SDK provides TypeScript integration for backend and frontend
+
+### 12.2 SDK Integration Approach
+
+Use the `@safe-global/protocol-kit` (v4+) and `@safe-global/api-kit` packages.
+
+| Package | Purpose |
+|---|---|
+| `@safe-global/protocol-kit` | Deploy Safe wallets, create/sign/execute multi-sig transactions |
+| `@safe-global/api-kit` | Propose transactions to Safe Transaction Service for off-chain signature collection |
+
+**No custom Solidity is written for Safe integration.** We use Safe's audited factory contracts already deployed on Base:
+- `SafeProxyFactory` -- deploys new Safe proxy instances
+- `Safe` (singleton) -- implementation contract all proxies delegate to
+- `MultiSend` -- batch multiple transactions into a single multi-sig approval
+
+### 12.3 Deployment Flow (Restaurant Onboarding)
+
+Step-by-step flow when a new restaurant is tokenized:
+
+**Step 1: Admin Submits Restaurant Data**
+- Admin fills restaurant onboarding form in the UI
+- Data includes: restaurant name, valuation, RMOT supply, signatories (admin + chef + AI agent addresses), vesting parameters
+
+**Step 2: Deploy Restaurant Treasury Safe**
+```typescript
+import Safe, { SafeFactory } from '@safe-global/protocol-kit';
+
+const safeFactory = await SafeFactory.init({ provider, signer });
+const safeAccountConfig = {
+  owners: [adminAddress, chefAddress, aiAgentAddress],
+  threshold: 2
+};
+const safeSdk = await safeFactory.deploySafe({ safeAccountConfig });
+const treasuryAddress = await safeSdk.getAddress();
+```
+
+**Step 3: Deploy RMOT Contract Suite**
+- Backend calls `TokenFactory.deployRestaurantToken()` with the Safe address as the SPV entity / initial mint recipient
+- TokenFactory deploys: `RMOTToken`, `IdentityRegistry`, `ComplianceModule`
+
+**Step 4: Mint Initial Supply to Safe**
+- `RMOTToken` constructor mints the entire supply to the Safe address (the `to` parameter for initial `_mint()`)
+
+**Step 5: Renounce MINTER_ROLE**
+- Call `RMOTToken.renounceRole(MINTER_ROLE, factoryAddress)` to make supply immutable
+- Per SPEC_CHANGES.md Section 4.3
+
+**Step 6: Allocate Tokens via Multi-Sig Transactions**
+The Safe executes a series of ERC-20 `transfer()` calls to distribute the supply:
+
+```typescript
+import { MetaTransactionData } from '@safe-global/safe-core-sdk-types';
+
+const allocations: MetaTransactionData[] = [
+  {
+    to: rmotTokenAddress,
+    value: '0',
+    data: rmotToken.interface.encodeFunctionData('transfer', [tokenSaleAddress, totalSupply * 30n / 100n])
+  },
+  {
+    to: rmotTokenAddress,
+    value: '0',
+    data: rmotToken.interface.encodeFunctionData('transfer', [chefVestingAddress, totalSupply * 30n / 100n])
+  },
+  {
+    to: rmotTokenAddress,
+    value: '0',
+    data: rmotToken.interface.encodeFunctionData('transfer', [aiEngineWallet, totalSupply * 30n / 100n])
+  },
+  {
+    to: rmotTokenAddress,
+    value: '0',
+    data: rmotToken.interface.encodeFunctionData('transfer', [perfPoolAddress, totalSupply * 10n / 100n])
+  }
+];
+
+const safeTx = await safeSdk.createTransaction({ transactions: allocations });
+// Requires 2-of-3 signatures before execution
+```
+
+**Step 7: Record in Database**
+- Store all contract addresses + Safe address in `restaurant_contracts` table
+- Link to restaurant ID for frontend queries
+
+### 12.4 Local Testing Strategy (Anvil)
+
+Gnosis Safe factory contracts are not deployed on Anvil by default. Local testing strategy:
+
+| Environment | Safe Approach |
+|---|---|
+| **Anvil (local)** | Simulate Safe as a regular EOA (the SPV treasury address in `DeployLocal.s.sol`). Multi-sig behavior is not tested. |
+| **Tenderly Virtual TestNet** | Fork Base Sepolia which has Safe factories. Full SDK integration can be tested. |
+| **Base Sepolia (testnet)** | Full Safe deployment and multi-sig flow. Production-equivalent testing. |
+
+For the Anvil environment, the `DeployLocal.s.sol` script already mints tokens to a "treasury" EOA address, simulating what the Safe would hold. The multi-sig transaction flow is tested at the Tenderly and Base Sepolia tiers.
+
+### 12.5 Frontend Components
+
+**File:** `src/features/restaurant-hub/SAFEContract.tsx`
+
+| Component/Feature | Description |
+|---|---|
+| **Safe Dashboard** | Display Safe ETH balance, RMOT token holdings, signer list, threshold |
+| **Allocation Proposals** | Admin creates a multi-sig transaction to allocate tokens to TokenSale/Vesting/AI/PerfPool |
+| **Approve/Reject** | Each signer connects wallet and signs (or rejects) pending proposals |
+| **Execute** | Once threshold signatures collected, any signer can execute the transaction on-chain |
+| **Transaction History** | Fetch from Safe Transaction Service API -- shows executed/pending/rejected transactions |
+
+**SDK Usage in Frontend:**
+```typescript
+import SafeApiKit from '@safe-global/api-kit';
+import Safe from '@safe-global/protocol-kit';
+
+// List pending transactions
+const apiKit = new SafeApiKit({ chainId: 8453n }); // Base mainnet
+const pendingTxs = await apiKit.getPendingTransactions(safeAddress);
+
+// Sign a pending transaction
+const safeSdk = await Safe.init({ provider, signer, safeAddress });
+const signature = await safeSdk.signTransaction(safeTx);
+await apiKit.confirmTransaction(safeTxHash, signature.data);
+```
+
+### 12.6 Production Security
+
+| Concern | Mitigation |
+|---|---|
+| Safe contracts vulnerability | Safe contracts are audited by OpenZeppelin, G0 Group, Runtime Verification. No custom Safe modules used. |
+| Signer key compromise | 2-of-3 threshold means single key compromise is insufficient. Signer rotation process documented. |
+| All signers compromised | `REGULATOR_ROLE` (held separately) can `emergencyPause()` the RMOT token globally, freezing all transfers including from the Safe. |
+| Safe deployment failure | Deployment is a separate step before token deployment. If Safe deployment fails, token deployment is not attempted. |
+| Wrong Safe address in RMOT | `spvEntity` is `immutable` in `RMOTToken` -- set once in constructor. TokenFactory validates non-zero. Recovery requires new RMOT deployment. |
+| Signer unavailability | If a signer becomes permanently unavailable, remaining 2 signers can still execute (2-of-3). Admin can propose adding a replacement signer via Safe's `addOwnerWithThreshold()`. |
+
+### 12.7 Token Lifecycle with Safe (End-to-End)
+
+```
+1. DEPLOY
+   Admin UI → Backend → Safe SDK → Deploy Safe(admin, chef, ai, threshold=2)
+                      → TokenFactory → Deploy RMOT + IdentityRegistry + ComplianceModule
+                      → RMOT.mint(totalSupply) → Safe Treasury
+
+2. RENOUNCE MINTER
+   Backend → RMOT.renounceRole(MINTER_ROLE, factory)
+   (Supply is now permanently fixed)
+
+3. ALLOCATE (Multi-Sig)
+   Safe Treasury ──[2-of-3 sign]──► TokenSale.sol    (30%)
+                 ──[2-of-3 sign]──► ChefVesting.sol   (30%)
+                 ──[2-of-3 sign]──► AI Engine Wallet   (30%)
+                 ──[2-of-3 sign]──► Performance Pool   (10%)
+
+4. INVESTOR PURCHASE
+   Investor → KYC → IdentityRegistry.registerIdentity()
+   Investor → TokenSale.purchase(usdcAmount)
+   TokenSale → RMOT.transfer(investor, tokenAmount)  [compliance checked]
+
+5. CHEF VESTING
+   Time passes → Chef → ChefVesting.claim()
+   ChefVesting → RMOT.transfer(chef, vestedAmount)   [compliance checked]
+
+6. REVENUE DISTRIBUTION
+   Admin → RevenueDistributor.depositRevenue(usdcAmount)
+   RMOT.snapshot()  [records all holder balances]
+   Holders → RevenueDistributor.claimDividend(epochId)
+   RevenueDistributor → USDC.transfer(holder, proRataShare)
+```
 
 ---
 

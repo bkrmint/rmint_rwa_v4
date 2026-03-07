@@ -2,27 +2,30 @@ import { sepolia, alchemy } from "@account-kit/infra";
 import { AlchemyAccountsUIConfig, createConfig, cookieStorage } from "@account-kit/react";
 import { QueryClient } from "@tanstack/react-query";
 
-// Create a client
 export const queryClient = new QueryClient();
 
-// UI Configuration for Alchemy Account Kit
 const uiConfig: AlchemyAccountsUIConfig = {
   illustrationStyle: "linear",
   auth: {
-    sections: [[{ type: "email" }], [{ type: "passkey" }]],
-    addPasskeyOnSignup: true,
+    sections: [
+      [{ type: "email" }],
+      [{ type: "social", authProviderId: "google", mode: "popup" }],
+    ],
+    addPasskeyOnSignup: false,
   },
 };
 
-// When using SSR, you need to be able to create a config per request
-// This is to avoid sharing state between requests (eg. signed in users)
+// Account Kit uses Sepolia for authentication / smart account provisioning.
+// Contract interactions target Base Sepolia via separate viem clients in src/hooks/.
+// When the Alchemy app is reconfigured for Base Sepolia, switch chain here too.
 export const config = () =>
   createConfig(
     {
-      transport: alchemy({ apiKey: "3EZj8Q5qYWh_OpS6J_9FV" }),
+      transport: alchemy({ apiKey: process.env.NEXT_PUBLIC_ALCHEMY_API_KEY || "" }),
       chain: sepolia,
       ssr: true,
       storage: cookieStorage,
+      enablePopupOauth: true,
     },
     uiConfig
   ); 

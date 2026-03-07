@@ -1,0 +1,36 @@
+---
+description: Drizzle ORM and database conventions
+globs: src/db/**/*.ts
+alwaysApply: false
+---
+
+# Drizzle ORM Conventions
+
+## Schema
+- Define all tables in `src/db/schema.ts` using Drizzle's `pgTable`.
+- Use `uuid` for primary keys with `defaultRandom()`.
+- Add `createdAt` and `updatedAt` timestamps to every table.
+- Define relations explicitly using `relations()`.
+
+## Queries
+- Always use the Drizzle query builder — never raw SQL.
+- Use `eq()`, `and()`, `or()` from `drizzle-orm` for conditions.
+- Always `.limit(1)` when expecting a single row.
+
+```typescript
+// ✅ GOOD
+const user = await db.select().from(users)
+  .where(eq(users.walletAddress, address.toLowerCase()))
+  .limit(1);
+
+// ❌ BAD — raw SQL
+const user = await db.execute(sql`SELECT * FROM users WHERE wallet = ${address}`);
+```
+
+## Migrations
+- Run `bun run db:generate` after schema changes.
+- Run `bun run db:push` to apply to database.
+- Never manually edit generated migration files.
+
+## TypeBox Bridge
+- When adding new tables, also add `createInsertSchema` / `createSelectSchema` in `src/server/models.ts` for API validation.

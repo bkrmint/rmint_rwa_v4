@@ -1,1 +1,1 @@
-// Wallet client-side library functions
+export const walletClientConfig = {};

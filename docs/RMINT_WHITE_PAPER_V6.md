@@ -1,12 +1,12 @@
 # RMINT White Paper
 
-**Version 5.0 | February 2026**
+**Version 6.0 | February 2026**
 
-**Invest, Earn, Leverage, Grow with RMINT: The Patent-Protected Protocol for AI-Driven Tokenized Restaurant Assets**
+**Invest, Earn, Leverage, Grow with RMINT: The AI-Driven DeFi Protocol**
 
 ---
 
-*Protected by US Patent 12,541,765 B2 and related applications. Assigned to Rmint Inc.*
+*RWA tokenization for restaurants — AI-managed operations, on-chain leverage, verifiable yield.*
 
 ---
 
@@ -27,7 +27,7 @@ The information contained herein is subject to change without notice. RMINT Inc 
   - Section 2: The Problem -- Barriers to Entry and Inefficiencies in Restaurant Investment
   - Section 3: Our Solution -- The RMINT Ecosystem
 - **Part II: Intellectual Property and Novel Primitives**
-  - Section 4: Patent-Protected Protocol
+  - Section 4: Intellectual Property
 - **Part III: Protocol Architecture**
   - Section 5: System Architecture
   - Section 6: Agent Coordination Framework
@@ -36,7 +36,7 @@ The information contained herein is subject to change without notice. RMINT Inc 
 - **Part IV: Tokenomics**
   - Section 9: Restaurant Ownership Tokens (ROTs)
   - Section 10: Restaurant Debt Tokens (RDTs)
-  - Section 11: RMUSD Stablecoin
+  - Section 11: RMUSD Stablecoin (incl. 11.7 Expansion Fund, 11.8 GENIUS Act)
   - Section 12: Fee Structure
 - **Part V: AI and Risk-Aware Agents**
   - Section 13: RAA Architecture
@@ -57,7 +57,7 @@ The information contained herein is subject to change without notice. RMINT Inc 
 - **Back Matter**
   - Glossary
   - References
-  - Appendix A: Patent Claims Summary
+  - Appendix A: Patent Summary
   - Appendix B: Smart Contract Interfaces
 
 ---
@@ -66,9 +66,11 @@ The information contained herein is subject to change without notice. RMINT Inc 
 
 Traditional restaurant investment suffers from two systemic failures: illiquidity and operational opacity. Investors commit capital that becomes trapped for years with no secondary exit, while day-to-day restaurant performance remains a black box disconnected from financial outcomes. The result is approximately $900 billion in US restaurant industry assets that are largely inaccessible to mainstream investors and inefficiently managed from a capital markets perspective.
 
-RMINT introduces a patent-protected, AI-driven blockchain protocol that transforms this paradigm. Rather than simply tokenizing restaurant equity -- a necessary but insufficient step -- RMINT establishes a system where autonomous Risk-Aware Agents (RAAs) execute restaurant operations under protocol-managed, on-chain incentive structures. Operational performance is recorded as verifiable blockchain metrics, creating a transparent and continuous link between how a restaurant operates and what its tokens are worth. This verifiable operational management constitutes *operational underwriting* -- the protocol's ability to provide quantifiable confidence in the predictability and quality of the cash flows backing each tokenized asset.
+RMINT is an AI-driven DeFi protocol that transforms this paradigm. Rather than simply tokenizing restaurant equity -- a necessary but insufficient step -- RMINT establishes a system where autonomous Risk-Aware Agents (RAAs) execute restaurant operations under protocol-managed, on-chain incentive structures. Operational performance is recorded as verifiable blockchain metrics, creating a transparent and continuous link between how a restaurant operates and what its tokens are worth. This verifiable operational management constitutes *operational underwriting* -- the protocol's ability to provide quantifiable confidence in the predictability and quality of the cash flows backing each tokenized asset.
 
-The core protocol architecture, protected by US Patent 12,541,765 B2 (granted February 3, 2026), comprises six interconnected smart contract modules deployed on Base L2: a Tokenization Module issuing ERC-3643 compliant security tokens, a Custody Management Module, a Settlement Module distributing revenue, a Stablecoin Issuance Module (RMUSD), an Agent Coordination Module managing RAA lifecycle and performance metrics, and an AI Interface Module receiving strategic recommendations from the off-chain AI Engine. This architecture is further supported by on-chain identity verification, jurisdiction-based transfer restrictions, and regulatory lock-up enforcement -- all built to satisfy SEC Reg D 506(c) compliance requirements.
+The AI Engine aggregates consumer preferences and demand signals -- captured through the consumer-facing app -- to generate demand-informed menu recommendations for each restaurant. Restaurants receive daily guidance on *what to cook*, *when*, and *at what price*, closing the loop between what customers want and what gets produced.
+
+The core protocol architecture comprises six interconnected smart contract modules deployed on Base L2: a Tokenization Module issuing ERC-3643 compliant security tokens, a Custody Management Module, a Settlement Module distributing revenue, a Stablecoin Issuance Module (RMUSD), an Agent Coordination Module managing RAA lifecycle and performance metrics, and an AI Interface Module receiving strategic recommendations from the off-chain AI Engine. This architecture is further supported by on-chain identity verification, jurisdiction-based transfer restrictions, and regulatory lock-up enforcement -- all built to satisfy SEC Reg D 506(c) compliance requirements.
 
 Each tokenized restaurant is structured as an independent Special Purpose Vehicle (SPV), with equity distributed across four stakeholder classes: 30% to investors via public token sales, 30% to chef-operators via vesting contracts, 30% to the RMINT AI Engine for operational management, and 10% to a performance and strategic pool. Revenue flows through a priority waterfall enforced by smart contracts, with an automated "kill switch" that redirects gross revenue to protect debt and stablecoin obligations in the event of a solvency breach.
 
@@ -102,7 +104,7 @@ Despite these challenges, the restaurant sector offers compelling returns for we
 
 ### 1.2 The Tokenization Market
 
-The global market for tokenized real-world assets (RWAs) exceeded $36 billion by late 2025 (excluding stablecoins), according to the Canton Network State of RWA Tokenization 2026 report. This market is projected to reach $16 trillion by 2030 (Boston Consulting Group) as institutional adoption accelerates.
+The global market for tokenized real-world assets (RWAs) exceeded $36 billion by late 2025 (excluding stablecoins), according to the Canton Network State of RWA Tokenization 2026 report. Crypto.com Research (March 2025) projects the tokenized RWA market to reach $16 trillion by 2030, representing approximately 10% of global GDP, as institutional adoption accelerates.
 
 Key drivers of RWA tokenization growth include:
 
@@ -167,6 +169,43 @@ Collectively, these problems make traditional restaurant investment inaccessible
 
 To overcome these barriers, the RMINT ecosystem integrates blockchain tokenization, AI-driven autonomous agents, on-chain compliance infrastructure, and a novel operational underwriting framework. We transform illiquid private restaurant investments into dynamic, digitally represented assets offering yield, growth potential, and liquidity through leverage -- all founded on verifiable, protocol-managed operational performance.
 
+### 3.0 End-to-End Tokenization: Three Verticals
+
+RMINT is an end-to-end tokenization platform for restaurants. When an investor purchases ROTs or RDTs, the protocol tokenizes three distinct elements:
+
+| Vertical | What Is Tokenized | RMINT Implementation |
+|----------|-------------------|----------------------|
+| **Private credit** | Investor capital (equity or debt) | ROTs and RDTs represent fractional ownership and loans. Investor USDC is converted into ERC-3643 tokens at purchase. |
+| **Restaurant operations** | Financial operations managed by AI | RAAs execute operations; performance metrics (food cost %, labor cost %, prime cost ratio) are recorded on-chain. Operational quality is verifiable and underwritten by the protocol. |
+| **Cashflow** | Revenue and distributions | Gross revenue flows through smart contracts. Cashflow is tokenized as USDC distributions to holders and as collateral value backing RMUSD. |
+
+RMINT provides all three verticals integrated in a single system. Section 8 maps each smart contract to its primary tokenization vertical.
+
+```
+                    RMINT End-to-End Tokenization
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│  VERTICAL 1: Tokenizing Private Credit                                  │
+│  Investor USDC → TokenSale → ROTs/RDTs (ERC-3643)                        │
+│  Contracts: TokenFactory, RMOTToken, TokenSale, ChefVesting, Compliance  │
+└─────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│  VERTICAL 2: Tokenizing Restaurant Operations                           │
+│  RAAs execute ops → Metrics on-chain → Operational underwriting          │
+│  Contracts: AgentCoordination, AIDataOracle, PriceOracle, Protocol-POS  │
+└─────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│  VERTICAL 3: Tokenizing Cashflow                                        │
+│  Revenue → RevenueDistributor/InterestDistributor → USDC to holders      │
+│  ROTs → CollateralVault → RMUSD (Reserve Proofs attest value)            │
+│  Contracts: RevenueDistributor, CollateralVault, RMUSD, Reserve Proofs │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
 ### 3.1 Tokenized Fractional Ownership (ROTs)
 
 RMINT enables investment via Restaurant Ownership Tokens (ROTs) representing fractional economic rights in SPV-held restaurant assets. ROTs are issued as ERC-3643 (T-REX) compliant security tokens on Base L2, with built-in identity verification, jurisdiction-based transfer restrictions, and regulatory lock-up enforcement. Each restaurant's token supply is fixed at issuance and distributed according to a defined allocation:
@@ -184,8 +223,10 @@ RMINT facilitates the issuance of Restaurant Debt Tokens (RDTs) representing loa
 
 ### 3.3 Risk-Aware Agent (RAA) Driven Operations
 
-The core innovation of the RMINT ecosystem -- and the subject of US Patent 12,541,765 B2 -- is the protocol's coordination of autonomous Risk-Aware Agents (RAAs) for restaurant operations. RAAs are sophisticated AI entities that:
+The core innovation of the RMINT ecosystem is the protocol's coordination of autonomous Risk-Aware Agents (RAAs) for restaurant operations. RAAs are sophisticated AI entities that:
 
+- Aggregate consumer preferences and demand signals from the consumer app to generate demand-informed daily menu recommendations -- so each restaurant knows what to cook based on what customers want
+- Translate consumer demand into actionable operational workflows: menu directive, schedule, and pricing for each restaurant
 - Execute day-to-day restaurant operations (procurement optimization, menu pricing, labor scheduling, inventory management) autonomously
 - Translate operational actions into verifiable on-chain performance metrics (food cost %, labor cost %, prime cost ratio, revenue proxies, working capital indicators)
 - Operate under protocol-managed, on-chain incentive structures that link operational performance to stablecoin rewards and penalties
@@ -210,8 +251,17 @@ RMUSD is backed not by static physical assets, but by verified, high-Sharpe oper
 Unlike traditional RWA protocols that rely on external audits of physical cash registers, RMINT enforces a "Protocol-as-POS" architecture:
 
 - **Mobile-First Operations**: The consumer-facing mobile application serves as the sole Point of Sale (POS), eliminating physical cash handling entirely.
+- **Crypto-Native Payments**: Diners pay with **RMUSD or USDC** at checkout -- no credit card in the closed-loop. Revenue originates on-chain. This eliminates ~3% card interchange fees; savings can be shared (e.g., 2% diner discount).
 - **On-Chain Expense Cycle**: All operational outflows -- vendor payments, employee salaries, supply purchases -- are executed via stablecoin disbursements managed by the protocol.
 - **Zero-Leakage Standard**: Revenue is not *reported* to the blockchain; it is *originated* on-chain. This creates an immutable, digitally enclosed cash flow machine with zero possibility of off-books leakage.
+
+### 3.5.1 RMINT Wallet (Web)
+
+For App Store and Play Store compliance at first launch, the RMINT wallet lives entirely on the web (wallet.rmint.com). The mobile app provides a link; all crypto operations (balance, pay, top-up) happen on the web. In-app checkout uses card, Apple Pay, or prepaid balance (card-funded). This ensures no crypto code in the app binary while enabling crypto-native payments for users who complete transactions on the web.
+
+### 3.5.2 Consumer-AI Interaction
+
+Consumers interact with the AI through the mobile app via chat, recommendations, and search. Example flows include "Recommend kid-friendly menus", "Low-calorie options near me", and "Weekend party menus". This demand is aggregated and fed into the AI Engine to drive menu recommendations for each restaurant. The result is a closed loop: consumer preferences inform what gets produced, and restaurants receive daily guidance aligned with what customers want.
 
 ### 3.6 The Integrated Value Proposition
 
@@ -228,93 +278,22 @@ The RMINT ecosystem enables participants to:
 
 # Part II: Intellectual Property and Novel Primitives
 
-## Section 4: Patent-Protected Protocol
+## Section 4: Intellectual Property
 
-### 4.1 Granted Patent
+### 4.1 Patent Protection
 
-The core RMINT protocol architecture is protected by **United States Patent No. 12,541,765 B2**, titled *"Systems and methods for an AI-driven blockchain protocol coordinating incentivized, risk-aware autonomous operational agents for dynamic risk/return management of tokenized assets,"* granted on February 3, 2026, and assigned to Rmint Inc.
+The core RMINT protocol architecture is protected by **United States Patent No. 12,541,765 B2**, granted on February 3, 2026, and assigned to Rmint Inc. The patent covers the AI-driven coordination of incentivized Risk-Aware Agents for tokenized asset management.
 
-This patent covers 18 claims -- 9 method claims and 9 system claims -- defining the complete protocol architecture for managing tokenized assets through autonomous AI agents coordinated by on-chain incentive structures.
+### 4.2 Key Innovations (User-Facing Value)
 
-### 4.2 Patent Priority and R&D History
+RMINT's innovation rests on six capabilities that deliver distinct value to participants:
 
-The patent reflects over three years of research and development:
-
-- **March 2023**: Parent application filed (US 18/116,881) -- *"Systems and methods of personalizing services associated with restaurants for providing a marketplace for facilitating transactions,"* establishing the foundational restaurant technology platform.
-- **May 2024**: Four provisional applications filed covering:
-  - Comprehensive blockchain-based financial integration with stablecoin enhancement for hospitality (No. 63/643,942)
-  - Rapid restaurant deployment with stablecoin integration (No. 63/648,669)
-  - Co-ownership and profit-sharing models in restaurant business (No. 63/648,672)
-  - Security token frameworks for real-world assets in hospitality with stablecoin benefits (No. 63/648,673)
-- **May 2025**: Full utility application filed (US 19/201,998) as continuation-in-part
-- **September 2025**: Application published as US 2025/0278728 A1
-- **February 2026**: Patent granted as US 12,541,765 B2
-
-This priority chain demonstrates sustained, progressive innovation from initial marketplace concepts through comprehensive tokenization, AI agent coordination, and stablecoin-based leverage mechanisms.
-
-### 4.3 What the Patent Covers
-
-The patent defines a protocol that is fundamentally distinct from prior art in blockchain-based asset management. While existing systems automate time-based events or simple financial transactions (e.g., dividend distributions, token transfers), the RMINT patent covers a protocol that actively manages the *operational behavior* of autonomous agents through verifiable on-chain incentives.
-
-**Six Core On-Chain Modules (from Patent Claims 1 and 10):**
-
-1. **Tokenization Module (104a)**: Generates and manages native asset tokens (ROTs/RDTs) representing value whose risk/return profile is actively managed by assigned RAAs. Tokens are governed by protocol rules including embedded compliance checks.
-
-2. **Custody Management Module (104b)**: Holds and manages assets, executing authorized transactions. The protocol delegates specific custody capabilities to RAAs based on their on-chain lifecycle status, scope, and performance metrics -- enabling autonomous operational custody within defined boundaries.
-
-3. **Settlement Module (104c)**: Distributes financial outcomes -- dividends, interest, and other returns -- reflecting the results of AI-guided, RAA-driven operations as measured by on-chain performance metrics.
-
-4. **Stablecoin Issuance Module (104d)**: Manages the protocol-native stablecoin (RMUSD), which serves as both the operational currency for RAA transactions and settlements and the mechanism for providing leverage against operationally underwritten asset value.
-
-5. **Agent Coordination Module (104e)**: The central on-chain hub managing the protocol-RAA relationship. This module handles RAA registration, lifecycle status management (Pending, Active, Suspended, Terminated), operational scope definition, enforceable risk/return incentive rules, storage and update of operational and financial performance metrics, report validation, and reward/penalty distribution. This is the core enforcement mechanism for the protocol's operational underwriting.
-
-6. **AI Interface Module (104f)**: Receives instructions and analytical recommendations from the off-chain AI Engine, including adjustments to RAA tasks, incentive parameters, and performance metric targets.
-
-**Three Off-Chain Components:**
-
-7. **Protocol Management Processor (106)**: Orchestrates communication between the AI Engine, RAAs, and on-chain modules. Manages configuration, validates RAA reports before on-chain submission, and relays protocol directives to agents.
-
-8. **AI Engine (134)**: Performs strategic analysis based on aggregated data including on-chain RAA metrics. Generates recommendations for adjusting RAA incentive structures, performance targets, and operational directives. Functions as a strategic co-pilot to the protocol.
-
-9. **Risk-Aware Agents / RAAs (150)**: Autonomous software entities that retrieve operational tasks and incentive targets from the Agent Coordination Module, execute scoped operations (planning, coordination, execution), generate cryptographically signed performance reports, and adapt behavior based on protocol incentives. Internally may comprise perception modules, memory, world models, and adaptive reasoning capabilities.
-
-### 4.4 Novel Claims Summary
-
-The patent's novelty rests on six key innovations that distinguish RMINT from all prior art:
-
-**a. From Time/Money Automation to Protocol-Managed Agent Operations**: The protocol manages the *how* and *how well* of complex RAA operational behavior via dynamic incentives -- not merely when tokens transfer or dividends distribute.
-
-**b. Agent Coordination as On-Chain Hub**: A dedicated smart contract module (104e) serves as the single on-chain source of truth for RAA lifecycle, scope, incentives, performance metrics, validation, and reward/penalty distribution.
-
-**c. Synergistic AI-RAA Feedback Loop for Underwriting**: A continuous, protocol-mediated cycle where AI analysis influences on-chain RAA incentives and metric targets, RAAs execute operations, validated performance metrics feed back into AI analysis, and the cycle refines -- creating progressively better operational outcomes.
-
-**d. Protocol-Native Stablecoin for RAA Incentive Settlement**: RMUSD serves as the medium for settling RAA rewards and penalties based on validated on-chain performance metrics, directly linking stablecoin utility to operational quality.
-
-**e. Lifecycle-and-Metric-Aware Autonomous Custody**: RAAs exercise protocol-delegated custody control over assets, with authorization gated by their on-chain lifecycle status, scope, and current performance standing.
-
-**f. Verifiable Operational Management Enabling Leverage**: The integrated system where protocol-verified RAA operational performance establishes the collateral integrity required to issue stablecoin-based leverage against traditionally opaque and illiquid assets.
-
-### 4.5 Distinction from Prior Art
-
-The patent examiner's review confirmed that RMINT's approach is non-obvious over existing blockchain and AI systems. Key distinctions include:
-
-| Dimension | Prior Art | RMINT Patent |
-|---|---|---|
-| Agent role | Off-chain analytics, triggering predefined on-chain actions | On-chain lifecycle management, incentive-driven autonomous operations |
-| Incentive mechanism | None, or basic staking/slashing | Dynamic, metric-linked reward/penalty rules enforced by Agent Coordination Contract |
-| Performance tracking | Off-chain reports, periodic audits | Continuous on-chain metric storage, update, and validation |
-| Custody model | Manual multi-sig or centralized | Protocol-delegated autonomous custody scoped by agent status and metrics |
-| Stablecoin backing | Static reserves or algorithmic | Operationally underwritten cash flows managed by verified autonomous agents |
-| Feedback loop | One-directional (data in, action out) | Bidirectional continuous cycle: protocol sets incentives, agents execute, metrics feed back, protocol refines |
-
-### 4.6 Implications for Investors
-
-The granted patent provides RMINT with a defensible competitive moat:
-
-- **Exclusivity**: No other protocol can legally implement the specific combination of on-chain agent coordination, incentive-linked performance metrics, lifecycle management, and stablecoin-based leverage described in the 18 claims without licensing from Rmint Inc.
-- **Duration**: The patent is active with an anticipated expiration in March 2043 (20 years from earliest priority date), providing long-term protection.
-- **Credibility**: Granted US utility patents are rare in the cryptocurrency and DeFi space. The patent demonstrates that RMINT's innovations have been independently reviewed by the USPTO and found to be novel, non-obvious, and adequately enabled -- a standard of technical scrutiny that few crypto projects undergo.
-- **Continuation potential**: Additional innovations in the RMINT ecosystem -- including the Closed-Loop Financial Enclosure (Protocol-as-POS), Menu Sharpe Ratio optimization, Revenue Waterfall Kill Switch, and ERC-3643 implementation specifics -- may be the subject of continuation patent filings, further expanding the intellectual property portfolio.
+- **Operational underwriting**: Investors receive verifiable confidence in cash flows -- operational performance is measured, validated, and recorded on-chain in real time.
+- **Agent coordination as on-chain hub**: A dedicated smart contract serves as the single source of truth for RAA lifecycle, scope, incentives, performance metrics, and reward/penalty distribution.
+- **AI-RAA feedback loop**: A continuous cycle where AI analysis influences on-chain incentives, RAAs execute operations, validated metrics feed back, and the protocol refines -- creating progressively better outcomes.
+- **Protocol-native stablecoin**: RMUSD settles RAA rewards and penalties and provides leverage against operationally underwritten assets.
+- **Protocol-delegated custody**: RAAs exercise custody control within defined boundaries, gated by lifecycle status and performance metrics.
+- **Verifiable operational management enabling leverage**: Protocol-verified RAA performance establishes the collateral integrity required for stablecoin-based leverage against traditionally opaque and illiquid assets.
 
 ---
 
@@ -328,7 +307,7 @@ The granted patent provides RMINT with a defensible competitive moat:
 
 The RMINT protocol architecture is governed by five design principles:
 
-1. **Patent alignment**: The on-chain module structure maps directly to the six modules defined in US Patent 12,541,765 B2 (Claims 1 and 10), ensuring that every deployed contract implements a patented capability.
+1. **Modular architecture**: The on-chain module structure maps to six interconnected modules (Tokenization, Custody, Settlement, Stablecoin, Agent Coordination, AI Interface), each implementing a distinct protocol capability.
 2. **QuillAudits RWA compliance**: The system satisfies the six critical layers defined by the QuillAudits RWA System Design handbook -- off-chain participants, smart contracts and token standards, off-chain to on-chain data flow, identity and compliance, settlement and accounting, and legal mapping.
 3. **Regulatory enforceability**: On-chain compliance is not optional or advisory. ERC-3643 identity verification, jurisdiction-based transfer restrictions, and regulatory lock-ups are enforced at the smart contract level, making non-compliant transactions technically impossible.
 4. **Per-restaurant isolation**: Each tokenized restaurant operates through its own set of smart contracts linked to an independent SPV. A failure in one restaurant's operations cannot propagate to another restaurant's token holders.
@@ -342,14 +321,14 @@ All RMINT smart contracts deploy on **Base**, the Ethereum Layer 2 network incub
 - **Transaction costs**: Sub-cent per transaction ($0.001-$0.01), making retail-sized investment transactions economically viable
 - **Security model**: Inherits Ethereum L1 security via optimistic rollup architecture
 - **Settlement finality**: Transactions settle to Ethereum L1 within minutes
-- **Ecosystem advantages**: Native Coinbase on/off-ramp integration, growing RWA ecosystem, full EVM compatibility
+- **Ecosystem advantages**: Native Coinbase on/off-ramp integration, growing RWA ecosystem, full EVM compatibility. Base is the commerce L2 -- Stripe, Shopify, and JPMorgan's JPMD use it for payments.
 - **RPC infrastructure**: Alchemy-powered endpoints (`https://base-sepolia.g.alchemy.com/v2/{API_KEY}`)
 
 The choice of Base over alternatives (zkSync, Polygon, Arbitrum) reflects the platform's focus on regulatory-friendly infrastructure and fiat on-ramp accessibility through the Coinbase ecosystem.
 
 ### 5.3 Six-Module On-Chain Architecture
 
-The on-chain system comprises six interconnected smart contract modules, each mapping to a patent-defined component:
+The on-chain system comprises six interconnected smart contract modules:
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
@@ -357,7 +336,7 @@ The on-chain system comprises six interconnected smart contract modules, each ma
 │                                                                         │
 │  ┌──────────────┐  ┌──────────────┐  ┌─────────────────────────────┐   │
 │  │ Tokenization │  │   Custody    │  │      Settlement             │   │
-│  │ Module (104a)│  │ Module (104b)│  │      Module (104c)          │   │
+│  │ Module       │  │ Module       │  │      Module                 │   │
 │  │              │  │              │  │                             │   │
 │  │ TokenFactory │  │ Gnosis Safe  │  │ RevenueDistributor          │   │
 │  │ RMOTToken    │  │ Collateral   │  │ TokenSale                   │   │
@@ -372,7 +351,7 @@ The on-chain system comprises six interconnected smart contract modules, each ma
 │                                                                         │
 │  ┌──────────────┐  ┌──────────────────┐  ┌──────────────────────┐      │
 │  │  Stablecoin  │  │ Agent Coord.     │  │  AI Interface        │      │
-│  │ Module (104d)│  │ Module (104e)    │  │  Module (104f)       │      │
+│  │ Module       │  │ Module           │  │  Module               │      │
 │  │              │  │                  │  │                      │      │
 │  │ RMUSD        │  │ AgentCoord.      │  │ AIDataOracle         │      │
 │  │ Stability    │  │ RAA Lifecycle    │  │ PriceOracle          │      │
@@ -403,9 +382,11 @@ The protocol operates through the following lifecycle:
 1. **Restaurant Onboarding**: Admin creates SPV, deploys restaurant-specific contracts via `TokenFactory`, mints ROT supply to Gnosis Safe Treasury.
 2. **Token Distribution**: Treasury allocates 30% to investor `TokenSale`, 30% to `ChefVesting`, 30% to AI Engine wallet, 10% to Performance Pool.
 3. **Investor Acquisition**: Accredited investors complete KYC, receive on-chain identity attestation in `IdentityRegistry`, purchase ROTs with USDC via `TokenSale`.
-4. **Operational Loop**: RAAs execute restaurant operations under protocol incentives, report performance metrics, receive rewards/penalties via `AgentCoordination`.
-5. **Revenue Distribution**: Restaurant revenue flows through smart contracts: `RevenueDistributor` calculates pro-rata entitlements, investors claim USDC dividends.
-6. **Leverage (Phase 3+)**: ROT holders lock tokens in `CollateralVault` to mint RMUSD, unlocking liquidity from operationally underwritten assets.
+4. **Demand Aggregation**: Consumers express preferences via the app (chat, recommendations, search); AI aggregates demand signals and predicts volume.
+5. **Menu Directive Generation**: AI generates daily menu recommendations, schedules, and pricing for each restaurant.
+6. **Operational Loop**: RAAs execute operations guided by the demand-informed directive, report performance metrics, receive rewards/penalties via `AgentCoordination`.
+7. **Revenue Distribution**: Restaurant revenue flows through smart contracts: `RevenueDistributor` calculates pro-rata entitlements, investors claim USDC dividends.
+8. **Leverage (Phase 3+)**: ROT holders lock tokens in `CollateralVault` to mint RMUSD, unlocking liquidity from operationally underwritten assets.
 
 ---
 
@@ -413,39 +394,23 @@ The protocol operates through the following lifecycle:
 
 ### 6.1 Overview
 
-The Agent Coordination Module is the on-chain implementation of Patent Module 104e -- the central hub that manages the relationship between the RMINT protocol and its Risk-Aware Agents. This module transforms the protocol from a passive tokenization platform into an active operational management system.
+The Agent Coordination Module is the central hub that manages the relationship between the RMINT protocol and its Risk-Aware Agents. This module transforms the protocol from a passive tokenization platform into an active operational management system.
 
-### 6.2 RAA Lifecycle Management
+### 6.2 Investor Levers and On-Chain State Sync
 
-Each RAA registered with the protocol progresses through a defined lifecycle tracked on-chain:
+Investors have levers to control and guide the AI Engine. Financial transactions and market data flow on-chain, giving ROT holders visibility into restaurant operations and the ability—through governance—to influence profitability metrics and incentive parameters. Restaurant state, financial metrics, and RAA performance are continuously synced on-chain, creating a transparent feedback loop between capital and operations.
 
-```
-                ┌──────────┐
-                │ Pending  │  RAA registered, awaiting activation
-                └────┬─────┘
-                     │ activate()
-                ┌────▼─────┐
-           ┌───►│  Active  │◄──── reinstate()
-           │    └──┬───┬───┘
-           │       │   │
-           │       │   │ suspendForPenalty()
-           │       │   ▼
-           │    ┌──────────────────┐
-           │    │ Suspended_Penalty│  Performance below threshold
-           │    └──────────────────┘
-           │       │
-           │       │ suspendManual()
-           │       ▼
-           │    ┌──────────────────┐
-           └────│ Suspended_Manual │  Admin/governance action
-                └──────┬───────────┘
-                       │ terminate()
-                ┌──────▼───┐
-                │Terminated│  Permanent, irreversible
-                └──────────┘
-```
+**How investors guide the AI:**
 
-All lifecycle transitions are recorded as immutable blockchain events, creating a verifiable audit trail of each RAA's operational history.
+| Lever | What investors can influence |
+|-------|------------------------------|
+| **Incentive parameters** | Target thresholds for Prime Cost, Menu Sharpe Ratio, and other profitability metrics. Governance can adjust reward/penalty structures to steer RAA behavior toward investor priorities. |
+| **Metric targets** | Which operational metrics matter most (e.g., food cost %, labor efficiency, revenue growth). Investors can vote to emphasize cost control vs. revenue growth depending on market conditions. |
+| **Financial and market data** | All revenue, expenses, and operational metrics are originated or validated on-chain. Investors see real-time data—not quarterly reports—enabling informed governance decisions. |
+
+The dual-engine architecture (CRO and CFO) executes under these parameters: the CRO Engine optimizes revenue and menu performance; the CFO Engine enforces cost discipline. Both respond to the incentive rules and targets that governance sets. In later phases, ROT holders participate in on-chain votes to adjust these parameters, aligning the AI Engine with investor objectives.
+
+**Accountability when performance lags:** When metrics breach thresholds, the protocol responds automatically—penalties apply, corrective measures escalate, and transitions are recorded on-chain. This accountability layer operates passively in the background, reinforcing that the AI Engine is directed by investor-defined parameters rather than opaque management.
 
 ### 6.3 On-Chain Performance Metrics
 
@@ -492,7 +457,7 @@ When an RAA submits a performance report:
 
 RAA wallet infrastructure is built on Alchemy's AI Agent platform, leveraging:
 
-- **AlchemyServerSigner**: Each RAA receives a dedicated server-side signer (`signerType: "alchemy-server-signer"`) that can sign messages and typed data using access keys with no user interaction. This provides the cryptographic identity required by Patent Claim 1(f).
+- **AlchemyServerSigner**: Each RAA receives a dedicated server-side signer (`signerType: "alchemy-server-signer"`) that can sign messages and typed data using access keys with no user interaction. This provides the cryptographic identity required for autonomous RAA operations.
 - **Session Keys**: RAAs operate through scoped session keys with granular permissions:
   - `erc20-token-transfer`: Spending limits on USDC/RMUSD for operational transactions
   - `functions-on-contract`: Restrict RAA to specific functions on `AgentCoordination.sol` (e.g., `submitReport`, `claimReward`)
@@ -509,6 +474,16 @@ This architecture is validated by Virtuals Protocol's deployment of 17,000+ AI a
 ### 7.1 ERC-3643 (T-REX) Standard
 
 All RMINT security tokens (ROTs and RDTs) are issued as **ERC-3643** compliant tokens -- the Token for Regulated EXchanges (T-REX) standard. ERC-3643 is the industry standard for on-chain securities, with over $28 billion in assets tokenized using this framework. The standard was specifically designed for regulated security tokens and provides:
+
+In TradFi, CUSIPs (9-character security identifiers) standardize settlement and clearing across brokers and custodians. For on-chain securities, ERC-3643 and the token contract address serve an analogous role:
+
+| TradFi (CUSIP) | RMINT / ERC-3643 |
+|----------------|------------------|
+| CUSIP number (e.g., 037833100) | Contract address (e.g., 0x1234...abcd) |
+| Security type (equity, bond) | Token type (ROT vs RDT) |
+| Issuer, settlement rules | ERC-3643 interface (IdentityRegistry, ComplianceModule, transfer hooks) |
+
+Any ERC-3643-compliant wallet, ATS, or DeFi protocol can identify, verify identity, and enforce transfer rules for RMINT tokens using the contract address and standard interface.
 
 - **Built-in Identity Registry**: Every token holder must be registered in an on-chain `IdentityRegistry` before they can receive or transfer tokens. This enforces KYC/AML at the protocol level, not just at the application level.
 - **Transfer Hooks**: The `_beforeTokenTransfer` hook queries the `ComplianceModule` before every transfer, enabling automatic enforcement of jurisdiction restrictions, lock-up periods, and holder count limits.
@@ -597,6 +572,18 @@ Each tokenized restaurant deploys the following contract set via the `TokenFacto
 | `PriceOracle.sol` | Custom | Yes (UUPS proxy) | No (singleton) | 3 |
 | `LiquidationEngine.sol` | Custom | Yes (UUPS proxy) | No (singleton) | 3 |
 | `StabilityModule.sol` | Custom | Yes (UUPS proxy) | No (singleton) | 3 |
+
+### 8.1.1 Contract Mapping to Tokenization Verticals
+
+Each contract supports one or more of the three tokenization verticals (Section 3.0):
+
+| Tokenization Vertical | Contracts | Purpose |
+|-----------------------|-----------|---------|
+| **Private credit** | TokenFactory, RMOTToken, TokenSale, ChefVesting, IdentityRegistry, ComplianceModule, ClaimTopicsRegistry, TrustedIssuersRegistry | Token issuance, investor acquisition, compliance, identity verification |
+| **Restaurant operations** | AgentCoordination, AIDataOracle, PriceOracle, Protocol-as-POS (closed-loop) | RAA lifecycle, performance metrics, AI data feed, NAV from operational data |
+| **Cashflow** | RevenueDistributor, InterestDistributor, CollateralVault, RMUSD, StabilityModule, LiquidationEngine, EIP-712 Reserve Proofs (planned) | Revenue/interest distribution, collateral valuation, stablecoin backing, reserve attestations |
+
+EIP-712 Reserve Proofs (Section 15.5) support cashflow tokenization by attesting the value backing tokens. They are planned for Phase 2/3 and are not yet implemented in contracts.
 
 **Upgradeability rationale**: Token contracts (`RMOTToken`, `TokenSale`, `ChefVesting`) are immutable because investors need assurance that token logic and sale terms will not change after deployment. Infrastructure contracts (`IdentityRegistry`, `ComplianceModule`, `RevenueDistributor`) are upgradeable because compliance rules evolve and distribution logic may be refined. DeFi contracts (`RMUSD`, `CollateralVault`) use UUPS proxy with a 48-72 hour timelock to provide governance oversight on upgrades.
 
@@ -826,6 +813,17 @@ RDTs represent loans to a specific restaurant SPV, offering investors a fixed-in
 - **Interest payments**: Paid periodically (monthly or quarterly) in USDC via `InterestDistributor` contract
 - **Principal repayment**: Returned at maturity from restaurant operating cash flows
 
+### 10.2.1 Securitization Terminology
+
+RMINT maps to traditional securitization as follows:
+
+| Securitization Term | RMINT Equivalent |
+|---------------------|------------------|
+| Originator | Restaurant (or Chef/Operator) |
+| SPV | Restaurant SPV LLC |
+| Investors | RDT holders, ROT holders |
+| Securitization | Packaging restaurant cash flows into RDTs and ROTs |
+
 ### 10.3 Revenue Priority Waterfall
 
 Revenue distribution follows a strict contractual priority enforced by smart contracts:
@@ -940,6 +938,14 @@ Redeem RMUSD:
 | Oracle staleness | 24 hours maximum | Ensures price data freshness |
 | Max daily mint | 1,000,000 RMUSD | Circuit breaker for risk management |
 
+### 11.7 Primary RMUSD Utility: Expansion Investment
+
+RMUSD is not "unlock capital to park elsewhere." The primary use of RMUSD is **investment in future RMINT restaurant expansion**. ROT holders who mint RMUSD can commit it to the Expansion Fund to fund new restaurant tokenizations (new locations, renovations, second sites). When a new restaurant tokenizes, committers receive **priority allocation** in the new RMOT sale and may receive an allocation discount. This is growth participation -- not interest on RMUSD -- and is structured to comply with payment stablecoin regulations.
+
+### 11.8 GENIUS Act Compliance
+
+RMUSD is a payment/utility stablecoin. Under the GENIUS Act, payment stablecoins **cannot pay interest** to holders. RMUSD does not pay yield. Yield is delivered through **RMOT dividends** and **RDT interest** (both paid in USDC via RevenueDistributor and InterestDistributor), not through RMUSD. RMUSD serves as a utility token for leverage, expansion investment, and payments within the ecosystem.
+
 ---
 
 ## Section 12: Fee Structure
@@ -977,7 +983,7 @@ Collateralize ────► Lock ROTs in CollateralVault
                        │
 Mint ◄────────────── Receive RMUSD stablecoin
                        │
-Leverage/Utilize ──► Deploy RMUSD in DeFi, operations, or spending
+Leverage/Utilize ──► **Primary:** Commit RMUSD to Expansion Fund for new restaurant tokenizations. **Secondary:** TokenSale payment, RAA operations, DeFi, merchant payments.
                        │
 Repay ─────────────► Return RMUSD + stability fee
                        │
@@ -994,9 +1000,7 @@ Retrieve ◄─────────── Unlock ROT collateral
 
 ### 13.1 Definition
 
-A Risk-Aware Agent (RAA) is an autonomous or semi-autonomous software entity registered with and managed by the RMINT protocol via the Agent Coordination Contract. As defined in US Patent 12,541,765 B2 (Section II):
-
-> *"Each RAA is registered with and managed by the protocol via the Agent Coordination Contract/Module. Operates within protocol-defined scope and on-chain lifecycle status, motivated by explicit on-chain risk/return incentives. Internally, may comprise sophisticated AI architectures including perception modules, memory, internal world models, and adaptive reasoning capabilities for determining action sequences by reasoning over world models to optimize performance against protocol incentives."*
+A Risk-Aware Agent (RAA) is an autonomous or semi-autonomous software entity registered with and managed by the RMINT protocol via the Agent Coordination Contract. Each RAA operates within protocol-defined scope and on-chain lifecycle status, motivated by explicit on-chain risk/return incentives. Internally, RAAs may comprise sophisticated AI architectures including perception modules, memory, internal world models, and adaptive reasoning capabilities for determining action sequences by reasoning over world models to optimize performance against protocol incentives.
 
 RAAs are not simple automation bots or rule-based scripts. They are AI entities capable of planning, coordination, and execution of complex operational tasks -- with the critical distinction that their behavior is directed and evaluated by the protocol's on-chain incentive system rather than by human managers.
 
@@ -1058,6 +1062,14 @@ The CFO Engine monitors Prime Cost in real time against a configurable underwrit
 
 The 60% Prime Cost ceiling is a well-established restaurant industry benchmark. Top-quartile operators maintain Prime Cost at 55-58%, while struggling operators frequently exceed 65-70%. The CFO Engine's continuous enforcement of this ceiling protects the Net Operating Income (NOI) that flows to token holders.
 
+**C. Demand-Side Intelligence**
+
+The AI Engine ingests consumer preference data and demand signals from the consumer app to produce demand-informed menu directives. Each restaurant receives daily guidance on what to cook, recommended pricing, and schedule. This bridges the gap between the CRO Engine (which optimizes *given* a menu) and the *source* of the menu -- consumer demand. The flow is:
+
+```
+Consumer Preferences (app) → AI Aggregation → Menu Directive → RAA Execution → Restaurant Operations
+```
+
 ### 13.3 RAA Internal Architecture
 
 Each RAA comprises the following internal modules:
@@ -1108,8 +1120,9 @@ Each RAA's operational scope is defined at registration and enforced on-chain. P
 
 | Domain | CRO Engine | CFO Engine |
 |---|---|---|
+| Demand aggregation and menu directive generation | Primary | — |
 | Menu pricing and mix optimization | Primary | Advisory |
-| Demand forecasting and promotion | Primary | Monitor |
+| Demand forecasting and promotion (driven by aggregated consumer preferences from app) | Primary | Monitor |
 | Inventory procurement and ordering | Advisory | Primary |
 | Labor scheduling and optimization | Monitor | Primary |
 | Vendor selection and negotiation | Advisory | Primary |
@@ -1126,7 +1139,7 @@ The scope separation ensures that revenue optimization and cost control operate 
 
 ### 14.1 The Continuous Management Cycle
 
-The RMINT protocol operates through a continuous feedback loop as described in Patent FIG. 4 (Claim 7/16). This cycle runs autonomously, with each iteration refining RAA behavior toward better risk-adjusted outcomes:
+The RMINT protocol operates through a continuous feedback loop. This cycle runs autonomously, with each iteration refining RAA behavior toward better risk-adjusted outcomes:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -1188,7 +1201,7 @@ The RMINT protocol operates through a continuous feedback loop as described in P
 
 Every interaction in the cycle is recorded immutably on the Base L2 blockchain:
 
-- RAA registration and lifecycle transitions (Patent Claim 6/15)
+- RAA registration and lifecycle transitions
 - Submitted operational reports with ECDSA signatures
 - Metric validation results (pass/fail against incentive rules)
 - Reward and penalty transactions with amounts
@@ -1261,7 +1274,7 @@ Because every input to the NAV calculation is derived from on-chain, RAA-reporte
 
 The integrity of operational underwriting depends on the completeness and accuracy of financial data. RMINT achieves this through the Closed-Loop Financial Enclosure:
 
-1. **Revenue origination**: All customer payments flow through the RMINT mobile POS application. Revenue is not reported to the blockchain -- it is *originated* on-chain. There is no physical cash register and no opportunity for off-books transactions.
+1. **Revenue origination**: All customer payments flow through the RMINT mobile POS application. Diners select "Pay with RMUSD" or "Pay with USDC" -- direct wallet-to-restaurant transfer, instant settlement. Revenue is not reported to the blockchain -- it is *originated* on-chain. There is no physical cash register and no opportunity for off-books transactions.
 
 2. **Expense execution**: All operational outflows (vendor payments, employee compensation, supply purchases) are executed via stablecoin disbursements authorized by the CFO Engine within its protocol-defined spending limits.
 
@@ -1285,6 +1298,8 @@ struct ReserveProof {
 
 Legal documents, financial statements, and audit reports are batched using Merkle trees: individual documents are hashed and uploaded to IPFS, the Merkle root of all document hashes is stored on-chain, and anyone can verify document inclusion using `MerkleProof.verify()`. This creates a cryptographically verifiable chain of custody for all supporting documentation.
 
+Reserve Proofs support the **cashflow tokenization** vertical: they attest the value (totalValueUSD) and circulating supply backing ROTs, enabling PriceOracle, CollateralVault, and custodian integrations to verify collateral and reserve integrity. This design is planned for Phase 2/3; contracts do not yet implement the ReserveProof schema.
+
 ---
 
 ---
@@ -1303,7 +1318,7 @@ RMINT Holdings LLC (Delaware)
 ├── RMINT Technology LLC
 │     Holds AI Engine equity stakes (30% per restaurant)
 │     Platform operations, IP, engineering
-│     Assignee of US Patent 12,541,765 B2
+│     Holds protocol IP
 │
 ├── Restaurant A SPV LLC (Delaware Series LLC or standalone)
 │     Holds legal title to restaurant assets or lease
@@ -1425,7 +1440,7 @@ A compromised cookie enables UI navigation but cannot execute transactions. A co
 
 ### 19.1 Progressive Decentralization
 
-RMINT follows a progressive decentralization path, consistent with a16z's recommended framework for responsible token launches:
+RMINT follows a progressive decentralization path for responsible token launches:
 
 **Phase 1-2: Foundation-Managed**
 - Core team manages protocol parameters via multi-sig (Gnosis Safe)
@@ -1465,16 +1480,16 @@ RMINT follows a progressive decentralization path, consistent with a16z's recomm
 
 ### 20.1 Competitive Comparison
 
-RMINT operates at the intersection of RWA tokenization, AI-driven asset management, and DeFi stablecoin infrastructure. No existing protocol combines all three.
+RMINT is the AI-driven DeFi protocol for restaurant RWA. It operates at the intersection of RWA tokenization, AI-driven asset management, and DeFi stablecoin infrastructure. RWA tokenization + AI-managed operations + CDP-style leverage + revenue distribution = DeFi primitives with operational underwriting. No existing protocol combines all three.
 
 | Dimension | MakerDAO | Centrifuge | Ondo Finance | RealT | Maple Finance | **RMINT** |
 |---|---|---|---|---|---|---|
 | **Asset class** | Multi-collateral (ETH, RWA) | Private credit, trade finance | US Treasuries | Real estate | Institutional lending | **Restaurants** |
-| **Operational management** | None (passive collateral) | None (originator-managed) | None (treasury-managed) | None (property manager) | Borrower-managed | **AI-driven RAAs (patented)** |
+| **Operational management** | None (passive collateral) | None (originator-managed) | None (treasury-managed) | None (property manager) | Borrower-managed | **AI-driven RAAs** |
 | **On-chain performance metrics** | Collateral ratios only | Pool-level metrics | NAV updates | Rent distributions | Repayment tracking | **Daily operational metrics per restaurant** |
 | **Stablecoin** | DAI | None | USDY (yield-bearing) | None | None | **RMUSD (operationally underwritten)** |
 | **Compliance standard** | Permissionless | Per-pool KYC | KYC for non-US | US accredited investor | Institutional KYC | **ERC-3643 on-chain identity** |
-| **Patent protection** | None | None | None | None | None | **US 12,541,765 B2** |
+| **IP protection** | None | None | None | None | None | **Yes** |
 | **Yield source** | Stability fees | Credit interest | Treasury yield | Rental income | Loan interest | **Restaurant operating profit** |
 | **Target investor** | DeFi native | Institutional | Institutional + retail | Retail accredited | Institutional | **Accredited (Phase 1) -> retail (Phase 2+)** |
 
@@ -1482,7 +1497,7 @@ RMINT operates at the intersection of RWA tokenization, AI-driven asset manageme
 
 Three capabilities distinguish RMINT from every existing RWA protocol:
 
-**1. Operational Underwriting (Patented)**
+**1. Operational Underwriting**
 
 Existing RWA protocols tokenize assets and track financial metrics passively -- they report what happened. RMINT actively manages how operations are executed through incentivized RAAs and records the results on-chain. This is the difference between a passive index fund and an actively managed fund with verifiable, transparent performance attribution.
 
@@ -1492,11 +1507,11 @@ Other RWA protocols rely on external audits and self-reported financial data fro
 
 **3. Vertical Integration of AI + DeFi + Compliance**
 
-RMINT is the only protocol that integrates autonomous AI agent management (with on-chain lifecycle and incentives), a purpose-built stablecoin (RMUSD), and institutional-grade compliance infrastructure (ERC-3643) into a single, patent-protected system.
+RMINT is the only AI-driven DeFi protocol that integrates autonomous AI agent management (with on-chain lifecycle and incentives), a purpose-built stablecoin (RMUSD), and institutional-grade compliance infrastructure (ERC-3643) into a single integrated system.
 
 ### 20.3 Addressable Market Position
 
-Within the $36B+ RWA tokenization market, RMINT targets the hospitality and food service segment -- a $900B US industry with virtually zero tokenized representation today. The first-mover advantage in this vertical, combined with patent protection, creates a significant and defensible market position.
+Within the $36B+ RWA tokenization market, RMINT targets the hospitality and food service segment -- a $900B US industry with virtually zero tokenized representation today. The first-mover advantage in this vertical, combined with AI-driven operational underwriting and protocol IP protection, creates a significant and defensible market position.
 
 ---
 
@@ -1507,7 +1522,7 @@ Within the $36B+ RWA tokenization market, RMINT targets the hospitality and food
 ### 21.1 Core Leadership
 
 **Balaji Kannaiyan -- Founder, CEO & CTO**
-Technology executive with expertise in artificial intelligence, blockchain architecture, and financial technology. Inventor on US Patent 12,541,765 B2 and related applications spanning AI-driven autonomous agent systems for tokenized asset management. Responsible for protocol design, AI Engine architecture, and overall technical strategy.
+Technology executive with expertise in artificial intelligence, blockchain architecture, and financial technology. Protocol architect for RMINT's AI-driven autonomous agent systems for tokenized asset management. Responsible for protocol design, AI Engine architecture, and overall technical strategy.
 
 *[Detailed bio to be finalized -- education, prior roles, industry experience]*
 
@@ -1565,8 +1580,8 @@ Provides AI-driven location analytics for restaurant site selection, informing o
 - RMUSD stablecoin + CollateralVault deployment
 - PriceOracle with AI Engine data feed integration
 - LiquidationEngine + StabilityModule
-- AgentCoordination contract (Patent Module 104e)
-- AIDataOracle contract (Patent Module 104f)
+- AgentCoordination contract
+- AIDataOracle contract
 - RAA infrastructure (Alchemy ServerSigner + Session Keys)
 - Secondary market evaluation (permissioned AMM or ATS integration)
 
@@ -1582,7 +1597,7 @@ Provides AI-driven location analytics for restaurant site selection, informing o
 
 ### 22.2 Post-Launch Milestones
 
-- **Q3 2026**: Second and third restaurant tokenizations
+- **Q3 2026**: Second and third restaurant tokenizations; crypto-native diner checkout (RMUSD/USDC); web-only wallet (wallet.rmint.com)
 - **Q4 2026**: Reg CF integration for retail investor access
 - **Q1 2027**: Full RAA operational deployment across portfolio
 - **Q2 2027**: RMINT DEX or ATS integration for secondary trading
@@ -1649,6 +1664,7 @@ Investing in the RMINT ecosystem involves significant risks. Prospective investo
 | **AML** | Anti-Money Laundering -- regulations requiring financial institutions to prevent, detect, and report money laundering activities |
 | **Base L2** | Layer 2 blockchain network built on Ethereum, incubated by Coinbase, used as RMINT's deployment target |
 | **CDP** | Collateralized Debt Position -- a smart contract mechanism where users lock collateral to mint stablecoins |
+| **CUSIP** | Committee on Uniform Securities Identification Procedures -- a 9-character alphanumeric code that uniquely identifies securities in North America for settlement and clearing. In TradFi, CUSIPs standardize security identification across brokers, custodians, and exchanges. For on-chain securities, ERC-3643 and the token contract address serve an analogous role. |
 | **ERC-3643** | Token for Regulated EXchanges (T-REX) -- the Ethereum standard for regulated security tokens with built-in identity and compliance |
 | **ERC-4337** | Account Abstraction standard enabling smart contract wallets with programmable transaction logic |
 | **ERC-4626** | Tokenized Vault standard providing a consistent interface for yield-bearing vaults |
@@ -1671,37 +1687,22 @@ Investing in the RMINT ecosystem involves significant risks. Prospective investo
 1. US Patent 12,541,765 B2, "Systems and methods for an AI-driven blockchain protocol coordinating incentivized, risk-aware autonomous operational agents for dynamic risk/return management of tokenized assets," Rmint Inc, granted Feb. 3, 2026.
 2. SEC Division of Corporation Finance, "Statement on Offerings and Registrations of Securities in Crypto Asset Markets," January 2026.
 3. Canton Network, "State of RWA Tokenization 2026," December 2025.
-4. Boston Consulting Group, "Relevance of On-Chain Asset Tokenization in Crypto Winter," 2022.
+4. Crypto.com Research, "Wall Street On-Chain Part 2 – RWA Tokenisation," March 2025, https://crypto.com/en/research/rwa-tokenisation-mar-2025
 5. ERC-3643 Association, "T-REX Protocol Documentation," https://docs.erc3643.org/
 6. QuillAudits, "RWA System Design -- Developer Handbook," https://www.quillaudits.com/research/rwa-development/developer/rwa-system-design
 7. QuillAudits, "Stablecoins: The First RWA," https://www.quillaudits.com/research/rwa-development/developer/first-rwa-stablecoins
-8. a16z Crypto, "5 Rules for Token Launches," https://a16zcrypto.com/posts/article/5-rules-for-token-launches/
-9. a16z Crypto, "Operational Guidelines for Token Launches, from Creation to Custody," https://a16zcrypto.com/posts/article/token-launch-operational-guidelines/
-10. Alchemy, "Blockchain for AI Agents," https://www.alchemy.com/ai-agents
-11. Alchemy, "Virtuals Protocol Case Study: AI Agent Economies with Smart Wallets," https://alchemy.com/case-studies/virtuals-ai-agent-smart-wallets
-12. MakerDAO, "The Maker Protocol White Paper," February 2020, https://makerdao.com/en/whitepaper/
-13. Centrifuge, "Tokenization Documentation," https://docs.centrifuge.io/user/concepts/tokenization
-14. Ondo Finance, "USDY Basics," https://docs.ondo.finance/general-access-products/usdy/basics
-15. OpenZeppelin, "Smart Contract Security Library," https://docs.openzeppelin.com/contracts/
-16. Foundry Book, "Foundry Development Framework," https://book.getfoundry.sh/
-17. National Restaurant Association, "State of the Restaurant Industry Report," 2025.
+8. MakerDAO, "The Maker Protocol White Paper," February 2020, https://makerdao.com/en/whitepaper/
+9. Centrifuge, "Tokenization Documentation," https://docs.centrifuge.io/user/concepts/tokenization
+10. Ondo Finance, "USDY Basics," https://docs.ondo.finance/general-access-products/usdy/basics
+11. National Restaurant Association, "State of the Restaurant Industry Report," 2025.
 
-## Appendix A: Patent Claims Summary
+<div style="page-break-before: always;"></div>
 
-US Patent 12,541,765 B2 contains 18 claims:
+## Appendix A: Patent Summary
 
-**Method Claims (1-9):**
-- Claim 1: Core method for autonomous risk/return management using AI-driven protocol, RAAs, and protocol-native stablecoin (10 sub-steps covering configuration, deployment, lifecycle initiation, data analysis, instruction transmission, validation, autonomous action, entitlement calculation, and stablecoin settlement)
-- Claim 2: Protocol-native token structures (asset tokens + stablecoin for RAA settlements)
-- Claim 3: Protocol-level strategic adjustments (token swaps, asset transfers, parameter updates)
-- Claim 4: RAA autonomous custody control (delegated, lifecycle/metric-aware)
-- Claim 5: Autonomous operational management (tasks, goals, incentive-linked reporting, validation, settlement)
-- Claim 6: Immutable blockchain record of RAA lifecycle and performance
-- Claim 7: Continuous risk/return management cycle (holistic feedback loop)
-- Claim 8: Automated distribution of returns (event-triggered, metric-informed)
-- Claim 9: Autonomous settlement of fractional stakes (pro-rata, metric-informed)
+The RMINT protocol is protected by US Patent No. 12,541,765 B2 (granted February 3, 2026, assigned to Rmint Inc.). The patent covers: (1) AI-driven coordination of incentivized RAAs for tokenized asset management; (2) on-chain agent lifecycle and performance metrics; (3) protocol-native stablecoin for RAA settlements and leverage; (4) protocol-delegated autonomous custody; (5) continuous AI-RAA feedback loop for operational underwriting.
 
-**System Claims (10-18):** Mirror method claims 1-9 as system architecture specifications.
+<div style="page-break-before: always;"></div>
 
 ## Appendix B: Smart Contract Interfaces
 
@@ -1763,7 +1764,7 @@ struct IncentiveRule { bytes32 metricId; uint256 targetValue; uint256 rewardAmou
 
 ---
 
-*[End of RMINT White Paper V5]*
+*[End of RMINT White Paper V6]*
 
 *Copyright 2026 Rmint Inc. All rights reserved.*
 *Protected by US Patent 12,541,765 B2 and related applications.*

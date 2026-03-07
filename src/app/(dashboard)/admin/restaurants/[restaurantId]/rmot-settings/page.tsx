@@ -11,7 +11,6 @@ export default function RmotSettingsPage({ params }: { params: { restaurantId: s
   return (
     <div>
       <RMOTContract 
-        restaurantId={params.restaurantId}
         restaurantName={restaurantData.name}
         contractAddress={restaurantData.contractAddress}
         network="Polygon"

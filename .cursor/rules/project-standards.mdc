@@ -1,0 +1,24 @@
+---
+description: Core project standards for rmint RWA v4 platform
+alwaysApply: true
+---
+
+# Project Standards
+
+## Runtime & Tooling
+- Runtime: **Bun** (not Node.js). Use `bun` for scripts, `bunx` for CLI tools.
+- Framework: **Next.js 14 App Router** with **ElysiaJS** API layer.
+- DB: **Drizzle ORM** with PostgreSQL. Never use raw SQL strings.
+- Styling: **Tailwind CSS v4** with **shadcn/ui** components.
+- State: **Jotai** atoms for client state, **React Query** for server state.
+
+## Code Style
+- Use `import type` for type-only imports.
+- Prefer `const` over `let`. Never use `var`.
+- Name files with kebab-case. Name components with PascalCase.
+- All async functions must handle errors — no unhandled promises.
+- Prefer early returns over deep nesting.
+- Do not add obvious comments. Only comment non-obvious intent or trade-offs.
+
+## Path Aliases
+- Always use `@/` path aliases (maps to `src/`). Never use relative `../` beyond one level.

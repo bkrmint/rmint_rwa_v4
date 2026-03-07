@@ -1,1 +1,1 @@
-// Transaction history atoms (list, filters, etc.)
+export const transactionHistoryPlaceholder = {};

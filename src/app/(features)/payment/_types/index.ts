@@ -1,1 +1,1 @@
-// Payment feature types
+export type PaymentStatus = "pending" | "processing" | "completed" | "failed";

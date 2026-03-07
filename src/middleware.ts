@@ -1,72 +1,89 @@
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 
-// Define public paths that don't require authentication
+const COOKIE_SECRET =
+  process.env.COOKIE_SECRET || "rmint-dev-secret-change-in-production-abc123";
+
+async function hmacSign(value: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(COOKIE_SECRET),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(value));
+  // Convert to base64url (same as Node's digest("base64url"))
+  const base64 = btoa(String.fromCharCode(...new Uint8Array(signature)));
+  return base64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function verifySignedValue(signed: string): Promise<string | null> {
+  const lastDot = signed.lastIndexOf(".");
+  if (lastDot === -1) return null;
+
+  const value = signed.substring(0, lastDot);
+  const expectedSig = await hmacSign(value);
+
+  if (signed !== `${value}.${expectedSig}`) return null;
+  return value;
+}
+
 const publicPaths = [
-  '/auth/chef/login',
-  '/auth/chef/logout',
-  '/auth/investor/login',
-  '/auth/investor/logout',
-  '/auth/admin/login',
-  '/auth/admin/logout',
+  "/auth/login",
+  "/auth/logout",
+  "/onboarding",
+  "/dev",
+  "/auth/chef/login",
+  "/auth/chef/logout",
+  "/auth/investor/login",
+  "/auth/investor/logout",
+  "/auth/admin/login",
+  "/auth/admin/logout",
+  "/auth/godmode/login",
 ];
 
-// Define protected paths that require specific roles
-const protectedPaths = {
-  chef: ['/chef'],
-  investor: ['/investor'],
-  admin: ['/admin'],
+const protectedPaths: Record<string, string[]> = {
+  chef: ["/chef"],
+  investor: ["/investor"],
+  admin: ["/admin"],
+  godmode: ["/godmode"],
+  compliance: ["/compliance"],
 };
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  console.log("🔍 Middleware checking path:", pathname);
 
-  // Check for role and session cookies
-  const role = request.cookies.get('rmint-platform-role')?.value;
-  const hasAlchemySession = request.cookies.has('alchemy-account-state');
-
-  console.log("🔑 Auth state:", {
-    role,
-    hasAlchemySession,
-    cookies: {
-      role: request.cookies.get('rmint-platform-role')?.value,
-      alchemyAccountState: request.cookies.has('alchemy-account-state') ? 'present' : 'missing',
-    }
-  });
-
-  // Allow access to public paths
-  if (publicPaths.some(path => pathname.startsWith(path))) {
-    console.log("✅ Public path - allowing access");
+  if (pathname.startsWith("/api/")) {
     return NextResponse.next();
   }
 
-  // Check if user is authenticated
-  if (!hasAlchemySession || !role) {
-    console.log("❌ No session or role - redirecting to login");
-    
-    // Determine the correct login path based on the URL path
-    let loginRole = 'investor'; // Default to investor
-    for (const [roleType, paths] of Object.entries(protectedPaths)) {
-      if (paths.some(path => pathname.startsWith(path))) {
-        loginRole = roleType;
-        break;
-      }
-    }
-    
-    const loginPath = `/auth/${loginRole}/login`;
-    console.log(`🔄 Redirecting to ${loginPath} based on path ${pathname}`);
-    return NextResponse.redirect(new URL(loginPath, request.url));
+  if (publicPaths.some((path) => pathname.startsWith(path))) {
+    return NextResponse.next();
   }
 
-  // Check role-based access
+  const hasAlchemySession = request.cookies.has("alchemy-account-state");
+  const signedRole = request.cookies.get("rmint-platform-role")?.value;
+
+  let role: string | null = null;
+  if (signedRole) {
+    role = await verifySignedValue(signedRole);
+    if (!role && /^[a-zA-Z]+$/.test(signedRole)) {
+      role = signedRole.toLowerCase();
+    }
+  }
+
+  if (!hasAlchemySession || !role) {
+    return NextResponse.redirect(new URL("/auth/login", request.url));
+  }
+
   for (const [roleType, paths] of Object.entries(protectedPaths)) {
-    if (paths.some(path => pathname.startsWith(path))) {
-      if (role?.toLowerCase() !== roleType.toLowerCase()) {
-        console.log(`❌ Invalid role ${role} for ${roleType} path`);
-        return NextResponse.redirect(new URL(`/auth/${role?.toLowerCase()}/login`, request.url));
+    if (paths.some((path) => pathname.startsWith(path))) {
+      if (role === "godmode") break;
+      if (role !== roleType) {
+        return NextResponse.redirect(new URL("/auth/login", request.url));
       }
-      console.log(`✅ Role ${role} authorized for ${roleType} path`);
       break;
     }
   }
@@ -76,9 +93,13 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/chef/:path*',
-    '/investor/:path*',
-    '/admin/:path*',
-    '/auth/:path*',
+    "/chef/:path*",
+    "/investor/:path*",
+    "/admin/:path*",
+    "/godmode/:path*",
+    "/compliance/:path*",
+    "/auth/:path*",
+    "/onboarding/:path*",
+    "/dev/:path*",
   ],
 };

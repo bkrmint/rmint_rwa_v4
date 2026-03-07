@@ -1,10 +1,12 @@
 import React from "react";
 import { cookieToInitialState } from "@account-kit/core";
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import { headers } from "next/headers";
 import { config } from "../config";
+import "@copilotkit/react-ui/styles.css";
 import "./globals.css";
 import { Providers } from "@/providers";
+import { verifySignedValue } from "@/lib/cookies";
 
 // Import fonts
 import "@fontsource/plus-jakarta-sans/400.css";
@@ -30,17 +32,31 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Read the rmint-platform-role cookie on the server and convert to lowercase
-  const cookieStore = cookies();
-  const rawRole = cookieStore.get('rmint-platform-role')?.value;
-  const userRole = rawRole?.toLowerCase() as "admin" | "investor" | "chef" | "compliance" | "legal" | "auditor" | "ai" | "restaurant" | undefined;
+  const initialState = cookieToInitialState(
+    config(),
+    headers().get("cookie") ?? undefined,
+  );
 
-  console.log('RootLayout - Raw role:', rawRole, 'Converted role:', userRole); // Debug log
+  const cookieHeader = headers().get("cookie") ?? "";
+  const signedRole = cookieHeader
+    .split(";")
+    .map((c) => c.trim().split("="))
+    .find(([k]) => k === "rmint-platform-role")?.[1];
+
+  let userRole: "admin" | "investor" | "chef" | "compliance" | "legal" | "auditor" | "ai" | "restaurant" | undefined;
+  if (signedRole) {
+    const verified = verifySignedValue(signedRole);
+    if (verified) {
+      userRole = verified.toLowerCase() as typeof userRole;
+    } else if (/^[a-zA-Z]+$/.test(signedRole)) {
+      userRole = signedRole.toLowerCase() as typeof userRole;
+    }
+  }
 
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased min-h-screen bg-background">
-        <Providers userRole={userRole}>
+        <Providers initialState={initialState} userRole={userRole}>
           {children}
         </Providers>
       </body>

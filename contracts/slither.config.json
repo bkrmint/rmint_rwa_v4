@@ -1,0 +1,5 @@
+{
+  "filter_paths": "test|script|broadcast|cache|lib",
+  "exclude_informational": false,
+  "detectors_to_exclude": ["naming-convention"]
+}

@@ -1,27 +1,27 @@
 "use client";
 
-import React from "react";
+import {
+  Banknote,
+  BarChart3,
+  Coins,
+  CreditCard,
+  DollarSign,
+  FileBarChart,
+  FileText,
+  Layers,
+  LayoutDashboard,
+  LogOut,
+  PieChart,
+  Settings,
+  Store,
+  User,
+} from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SidebarItem } from "./sidebar-item";
 import { SidebarSection } from "./sidebar-section";
-import {
-  LayoutDashboard,
-  FileBarChart,
-  FileText,
-  DollarSign,
-  PieChart,
-  Coins,
-  Banknote,
-  BarChart3,
-  Layers,
-  User,
-  CreditCard,
-  Store,
-  Settings,
-  LogOut,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 type ChefSidebarProps = {
   className?: string;
@@ -31,10 +31,12 @@ type ChefSidebarProps = {
 export function ChefSidebar({ className, collapsed = false }: ChefSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const [isNavigating, setIsNavigating] = useState(false);
 
   const handleLogout = () => {
-    console.log("🔍 Manual logout initiated...");
-    router.push('/auth/chef/logout');
+    if (isNavigating) return;
+    setIsNavigating(true);
+    router.push("/auth/logout");
   };
 
   return (
@@ -42,13 +44,13 @@ export function ChefSidebar({ className, collapsed = false }: ChefSidebarProps) 
       className={cn(
         "flex flex-col h-full bg-sidebar text-sidebar-foreground border-r border-sidebar-border shadow-md",
         collapsed ? "w-16" : "w-64",
-        className
+        className,
       )}
     >
       <div
         className={cn(
           "h-16 flex items-center justify-between border-b border-sidebar-border",
-          collapsed ? "px-2 justify-center" : "px-6"
+          collapsed ? "px-2 justify-center" : "px-6",
         )}
       >
         <div className="relative">
@@ -67,10 +69,9 @@ export function ChefSidebar({ className, collapsed = false }: ChefSidebarProps) 
           {/* Restaurant Context Selector */}
           <div className="mb-4 p-3 bg-sidebar-accent/10 rounded-md">
             <div className="flex justify-between items-center">
-              <span className="text-sm font-medium">
-                Current Restaurant:
-              </span>
+              <span className="text-sm font-medium">Current Restaurant:</span>
               <button
+                type="button"
                 className="text-xs text-sidebar-primary hover:text-sidebar-primary/80 font-medium"
                 onClick={() => console.log("Switch restaurant")}
               >
@@ -221,12 +222,13 @@ export function ChefSidebar({ className, collapsed = false }: ChefSidebarProps) 
 
       {/* Logout Button */}
       <div className="border-t border-sidebar-border p-4">
-        <Button 
+        <Button
           onClick={handleLogout}
           variant="ghost"
+          disabled={isNavigating}
           className={cn(
             "w-full border border-sidebar-border hover:bg-sidebar-accent/10 hover:text-sidebar-foreground",
-            collapsed ? "px-2" : "px-4"
+            collapsed ? "px-2" : "px-4",
           )}
         >
           <LogOut className={cn("h-5 w-5", !collapsed && "mr-2")} />
@@ -235,4 +237,4 @@ export function ChefSidebar({ className, collapsed = false }: ChefSidebarProps) 
       </div>
     </div>
   );
-} 
+}

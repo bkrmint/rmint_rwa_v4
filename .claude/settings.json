@@ -1,0 +1,40 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|CreateFile",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "filepath=$(echo '$TOOL_INPUT' | grep -oE '\"(file_path|path)\"\\s*:\\s*\"[^\"]+\"' | head -1 | grep -oE '\"[^\"]+\"$' | tr -d '\"'); if [ -n \"$filepath\" ] && echo \"$filepath\" | grep -qE '\\.(ts|tsx|js|jsx)$'; then bunx biome check --write --no-errors-on-unmatched \"$filepath\" 2>/dev/null; fi; exit 0",
+            "description": "Auto-fix lint and formatting on every file write via Biome"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd /Users/balajikannaiyan/rmint_rwa_v4 && echo '[QUALITY] Running Biome lint...' && bunx biome ci src/ --no-errors-on-unmatched 2>&1 | tail -5; echo '[QUALITY] Running TypeScript check...' && bunx tsc --noEmit 2>&1 | tail -10; echo '[QUALITY] Checks complete.'; exit 0",
+            "description": "End-of-turn quality gate: Biome lint + TypeScript type check (both warn-only until pre-existing issues are resolved)"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Shell|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cmd=$(echo '$TOOL_INPUT' | grep -oE '\"command\"\\s*:\\s*\"[^\"]+\"' | head -1 | grep -oE '\"[^\"]+\"$' | tr -d '\"'); if echo \"$cmd\" | grep -qiE 'rm\\s+-rf\\s+/|git\\s+push\\s+--force|git\\s+push\\s+-f\\s|DROP\\s+TABLE|DROP\\s+DATABASE|truncate\\s+|DELETE\\s+FROM.*WHERE\\s+1|format\\s+c:'; then echo '[BLOCKED] Dangerous command detected. Refusing to execute.'; exit 2; fi; exit 0",
+            "description": "Block dangerous shell commands (rm -rf /, git push --force, DROP TABLE, etc.)"
+          }
+        ]
+      }
+    ]
+  }
+}

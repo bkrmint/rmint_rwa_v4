@@ -1,37 +1,64 @@
-// KYC service for handling KYC data submission
 import { KYCFormData } from "@/features/kyc-management/types/schema";
 
-export async function submitKYC(data: KYCFormData, userId: string) {
-  try {
-    const formData = new FormData();
-    
-    // Add user ID
-    formData.append('userId', userId);
-    
-    // Add all text fields
-    Object.entries(data).forEach(([key, value]) => {
-      if (key === 'validatedAddress') {
-        formData.append(key, JSON.stringify(value));
-      } else if (value instanceof File) {
-        formData.append(key, value);
-      } else {
-        formData.append(key, String(value));
-      }
-    });
+type FetchFn = (url: string, options?: RequestInit) => Promise<Response>;
 
-    const response = await fetch('/api/kyc', {
-      method: 'POST',
-      body: formData,
-    });
+export async function submitKYC(
+  data: KYCFormData,
+  fetchFn: FetchFn = fetch,
+) {
+  const formData = new FormData();
 
-    if (!response.ok) {
-      throw new Error('Failed to submit KYC');
-    }
+  formData.append("firstName", data.firstName);
+  formData.append("lastName", data.lastName);
+  formData.append("email", data.email);
+  formData.append("phone", data.phone);
+  formData.append("ssn", data.ssn);
+  formData.append("dob", data.dob);
 
-    const result = await response.json();
-    return result;
-  } catch (error) {
-    console.error('KYC submission error:', error);
-    throw error;
+  if (data.validatedAddress) {
+    formData.append(
+      "streetAddress",
+      data.validatedAddress.formatted_address || ""
+    );
+    formData.append("city", data.validatedAddress.locality || "");
+    formData.append(
+      "state",
+      data.validatedAddress.administrative_area_level_1 || ""
+    );
+    formData.append("zipCode", data.validatedAddress.postal_code || "");
+    formData.append("country", data.validatedAddress.country || "US");
   }
+
+  if (data.photoData) {
+    formData.append("selfie", data.photoData);
+  }
+
+  if (data.driversLicense instanceof File) {
+    formData.append("driversLicense", data.driversLicense);
+  }
+
+  if (data.utilityBill instanceof File) {
+    formData.append("utilityBill", data.utilityBill);
+  }
+
+  const response = await fetchFn("/api/kyc/submit", {
+    method: "POST",
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const err = await response.json();
+    throw new Error(err.error || "Failed to submit KYC");
+  }
+
+  return response.json();
+}
+
+export async function fetchKycStatus(fetchFn: FetchFn = fetch) {
+  const response = await fetchFn("/api/kyc/status");
+  if (!response.ok) {
+    throw new Error("Failed to fetch KYC status");
+  }
+
+  return response.json();
 }

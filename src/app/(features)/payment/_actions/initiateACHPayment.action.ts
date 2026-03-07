@@ -1,1 +1,3 @@
-// Initiate ACH payment server action
+export async function initiateACHPayment() {
+  return {};
+}

@@ -1,58 +1,64 @@
-import React from 'react';
-import { BarChartBig, LineChart, PieChart, DownloadCloud } from 'lucide-react';
+"use client";
 
-export default function AnalyticsPage({ params }: { params: { restaurantId: string }}) {
+import { useQuery } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { RevenueChart } from "@/features/finance/components/RevenueChart";
+
+interface Props {
+  params: { restaurantId: string };
+}
+
+export default function AnalyticsPage({ params }: Props) {
+  const { restaurantId } = params;
+
+  const { data, isLoading } = useQuery<{
+    chartData: Array<{ month: string; revenue: number; netProfit: number; margin: number }>;
+  }>({
+    queryKey: ["finance", "analytics-chart", restaurantId],
+    queryFn: async () => {
+      const now = new Date();
+      const months = await Promise.all(
+        Array.from({ length: 6 }, async (_, i) => {
+          const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1);
+          const y = d.getFullYear();
+          const m = d.getMonth() + 1;
+          const res = await fetch(
+            `/api/finance/restaurants/${restaurantId}/pnl?year=${y}&month=${m}`
+          );
+          const pnl = await res.json();
+          return {
+            month: d.toLocaleString("default", { month: "short" }),
+            revenue: pnl.totalRevenue ?? 0,
+            netProfit: pnl.netProfit ?? 0,
+            margin: pnl.netMarginPct ?? 0,
+          };
+        })
+      );
+      return { chartData: months };
+    },
+  });
+
   return (
-    <div>
-      <h1 className="text-2xl font-semibold mb-4">Analytics & Reports</h1>
-      <p className="text-muted-foreground mb-6">View comprehensive analytics for restaurant ID: {params.restaurantId}</p>
-      
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="bg-card rounded-lg border p-6 shadow-sm">
-          <div className="flex items-center gap-3 mb-4">
-            <BarChartBig className="h-5 w-5 text-primary" />
-            <h2 className="font-medium">Token Performance</h2>
-          </div>
-          <div className="space-y-4">
-            <div className="placeholder-content h-40 bg-muted/30 rounded animate-pulse"></div>
-          </div>
-        </div>
-        
-        <div className="bg-card rounded-lg border p-6 shadow-sm">
-          <div className="flex items-center gap-3 mb-4">
-            <LineChart className="h-5 w-5 text-primary" />
-            <h2 className="font-medium">Investor Growth</h2>
-          </div>
-          <div className="space-y-4">
-            <div className="placeholder-content h-40 bg-muted/30 rounded animate-pulse"></div>
-          </div>
-        </div>
-        
-        <div className="bg-card rounded-lg border p-6 shadow-sm">
-          <div className="flex items-center gap-3 mb-4">
-            <PieChart className="h-5 w-5 text-primary" />
-            <h2 className="font-medium">Token Distribution</h2>
-          </div>
-          <div className="space-y-4">
-            <div className="placeholder-content h-32 bg-muted/30 rounded animate-pulse"></div>
-          </div>
-        </div>
-        
-        <div className="bg-card rounded-lg border p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <DownloadCloud className="h-5 w-5 text-primary" />
-              <h2 className="font-medium">Reports</h2>
-            </div>
-            <button className="text-xs bg-primary/10 hover:bg-primary/20 text-primary px-2 py-1 rounded">
-              Generate Report
-            </button>
-          </div>
-          <div className="space-y-4">
-            <div className="placeholder-content h-32 bg-muted/30 rounded animate-pulse"></div>
-          </div>
-        </div>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Analytics & Reports</h1>
+        <p className="text-muted-foreground mt-1">
+          Revenue trends, performance benchmarks, and historical data.
+        </p>
       </div>
+
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm">6-Month Revenue & Profitability</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <div className="h-60 bg-muted rounded animate-pulse" />
+          ) : (
+            <RevenueChart data={data?.chartData ?? []} />
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -1,1 +1,3 @@
-// Transaction History Table component
+export function TransactionHistoryTable() {
+  return <div>Transaction History</div>;
+}

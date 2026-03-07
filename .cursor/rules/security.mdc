@@ -1,0 +1,26 @@
+---
+description: Security standards for API and data handling
+alwaysApply: true
+---
+
+# Security Standards
+
+## Secrets
+- Never hardcode API keys, secrets, or credentials in source code.
+- All secrets go in `.env.local` (gitignored). Reference via `process.env.VARIABLE_NAME`.
+- Never log secrets, tokens, or full wallet private keys.
+
+## Authentication
+- Wallet addresses must be lowercased before DB queries (prevents case-mismatch bypasses).
+- Role cookies must be HMAC-signed using `signValue()` from `@/lib/cookies`.
+- Never trust client-supplied role values without server-side verification.
+
+## Input Validation
+- All API inputs must be validated via TypeBox schemas in Elysia routes.
+- Wallet address inputs must match `^0x[a-fA-F0-9]{40}$`.
+- Sanitize file uploads — validate MIME type and size before saving.
+
+## Database
+- Always parameterize queries (Drizzle does this automatically).
+- Never expose internal IDs or stack traces in API error responses.
+- Use `userId` scoping in all queries — never return another user's data.

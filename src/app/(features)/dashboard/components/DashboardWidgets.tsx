@@ -1,1 +1,3 @@
-// Dashboard Widgets component
+export function DashboardWidgets() {
+  return <div>Dashboard Widgets</div>;
+}

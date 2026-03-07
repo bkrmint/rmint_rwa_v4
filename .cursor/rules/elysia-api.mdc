@@ -1,0 +1,40 @@
+---
+description: ElysiaJS API route conventions
+globs: src/server/**/*.ts
+alwaysApply: false
+---
+
+# ElysiaJS API Conventions
+
+## Route Plugins
+- Every route file exports a single `Elysia` instance as a named export.
+- Group routes in `src/server/plugins/<domain>.routes.ts`.
+- Register plugins in `src/server/index.ts` via `.use()`.
+
+## Authentication
+- Use `.use(authPlugin)` for protected routes — never manually parse cookies.
+- Access user via `({ user })` destructuring from context.
+- Unprotected routes (register, health, swagger) must NOT use authPlugin.
+
+```typescript
+// ✅ GOOD — protected route
+const myRoutes = new Elysia({ prefix: "/things" })
+  .use(authPlugin)
+  .get("/", ({ user }) => getThings(user.id));
+
+// ❌ BAD — manual auth check
+.get("/", async ({ request }) => {
+  const user = await getAuthenticatedUser(request);
+  if (!user) return new Response("Unauthorized", { status: 401 });
+});
+```
+
+## Validation
+- Use TypeBox schemas (`t.Object`, `t.String`, `t.Optional`) for body/query/params.
+- Prefer `drizzle-typebox` schemas from `@/server/models` for DB-aligned validation.
+- Never validate manually with `if (!body.field)`.
+
+## Error Handling
+- Throw `new Error("UNAUTHORIZED")` for auth failures — the centralized handler maps it to 401.
+- Throw Elysia validation errors via schema definitions, not manual checks.
+- Never wrap route handlers in try/catch — the centralized `onError` handles everything.
